@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite'
 import {
   ConfigPanel,
   MessageBar,
+  MetadataKeyValues,
   NumValue,
   SegmentedControl,
   TabsOnTop,
@@ -10,10 +11,7 @@ import {
   TabsOnTopTabLabel,
   type ConfigCustomControlProps
 } from '@wwf971/react-comp-misc'
-import {
-  SnapshotList,
-  SnapshotView
-} from '@wwf971/tab-manage-frontend-common'
+import { SnapshotList } from '@wwf971/tab-manage-frontend-common'
 import {
   PopupStore,
   type SnapshotMaintenance
@@ -21,6 +19,10 @@ import {
 import { SearchPanel } from './SearchPanel'
 import { RecoveryPanel } from './RecoveryPanel'
 import { RemotePanel } from './remote/RemotePanel'
+import { SnapshotDetailPanel } from './SnapshotDetailPanel'
+import { DuplicateGroupsPanel } from './duplicate/DuplicateGroupsPanel'
+import { DuplicateRulesPanel } from './duplicate/DuplicateRulesPanel'
+import { duplicateKeepPolicyDefault, duplicateMatchModeList } from './duplicate/DuplicateStore'
 import './App.css'
 
 const badgeCurrentWindowValue = 'currentWindow'
@@ -60,6 +62,65 @@ const SearchWorkspaceModeControl = observer(function SearchWorkspaceModeControl(
       />
     </div>
   )
+})
+
+// Modes of the Duplicates tab: the groups found in the open tabs, the key
+// rules deciding which addresses are the same, and the closing options.
+const DuplicateModeControl = observer(function DuplicateModeControl({
+  value
+}: ConfigCustomControlProps) {
+  const store = value as PopupStore | null
+  if (!store) return null
+  const duplicate = store.duplicate
+  const matchModeItem = duplicateMatchModeList.find((item) => item.value === duplicate.matchMode)
+  return (
+    <div className="search-workspace-mode-control duplicate-mode-control">
+      <SegmentedControl
+        data={{
+          valueSelected: duplicate.mode,
+          segList: [
+            { value: 'groups', labelText: 'Duplicate Groups' },
+            { value: 'rules', labelText: 'Key Rules' },
+            { value: 'options', labelText: 'Options' }
+          ]
+        }}
+        config={{ isDisabled: duplicate.isBusy }}
+        onEvent={(eventType: string, eventData: Record<string, unknown>) => {
+          if (eventType === 'valueSelectedChange') duplicate.setMode(eventData.valueSelected)
+        }}
+      />
+      <div
+        className="duplicate-match-mode"
+        title={duplicate.isBusy
+          ? 'Wait until the running action finishes'
+          : `Same ${matchModeItem?.labelText ?? ''}: ${matchModeItem?.titleText ?? ''}`}
+      >
+        <span className="duplicate-match-mode-label">Same</span>
+        <SegmentedControl
+          data={{
+            valueSelected: duplicate.matchMode,
+            segList: duplicateMatchModeList.map(({ value, labelText }) => ({ value, labelText }))
+          }}
+          config={{ isDisabled: duplicate.isBusy }}
+          onEvent={(eventType: string, eventData: Record<string, unknown>) => {
+            if (eventType === 'valueSelectedChange') {
+              void duplicate.updateSetting('duplicate_match_mode', eventData.valueSelected)
+            }
+          }}
+        />
+      </div>
+    </div>
+  )
+})
+
+const DuplicateWorkspaceControl = observer(function DuplicateWorkspaceControl({
+  value
+}: ConfigCustomControlProps) {
+  const store = value as PopupStore | null
+  if (!store) return <div className="search-workspace-loading">Loading duplicate tabs...</div>
+  return store.duplicate.mode === 'rules'
+    ? <DuplicateRulesPanel store={store.duplicate} />
+    : <DuplicateGroupsPanel store={store.duplicate} />
 })
 
 const RemoteWorkspaceControl = observer(function RemoteWorkspaceControl({
@@ -138,79 +199,6 @@ const RecoveryWorkspaceControl = observer(function RecoveryWorkspaceControl({
   return <RecoveryPanel store={store} />
 })
 
-function formatDuration(minuteValue: number | null) {
-  if (minuteValue === null) return 'Forever'
-  const minuteRounded = Math.round(minuteValue)
-  const day = Math.floor(minuteRounded / 1440)
-  const hour = Math.floor((minuteRounded % 1440) / 60)
-  const minute = minuteRounded % 60
-  const parts: string[] = []
-  if (day > 0) parts.push(`${day} ${day === 1 ? 'day' : 'days'}`)
-  if (hour > 0) parts.push(`${hour} ${hour === 1 ? 'hour' : 'hours'}`)
-  if (minute > 0 || parts.length === 0) {
-    parts.push(`${minute} ${minute === 1 ? 'minute' : 'minutes'}`)
-  }
-  return parts.join(' ')
-}
-
-function parseDuration(text: string) {
-  const textNormalized = text.trim().toLowerCase()
-  if (/^\d+(\.\d+)?$/.test(textNormalized)) return Number(textNormalized)
-  const unitMinuteByName: Record<string, number> = {
-    minute: 1,
-    minutes: 1,
-    hour: 60,
-    hours: 60,
-    day: 1440,
-    days: 1440
-  }
-  let minuteTotal = 0
-  let isMatched = false
-  for (const match of textNormalized.matchAll(/(\d+(?:\.\d+)?)\s*(minutes?|hours?|days?)/g)) {
-    minuteTotal += Number(match[1]) * unitMinuteByName[match[2]]
-    isMatched = true
-  }
-  return isMatched && minuteTotal > 0 ? minuteTotal : null
-}
-
-function DurationEditor({
-  minuteValue,
-  isDisabled,
-  onCommit
-}: {
-  minuteValue: number
-  isDisabled: boolean
-  onCommit: (minuteValue: number) => void
-}) {
-  const textValue = formatDuration(minuteValue)
-  return (
-    <div
-      className={`duration-editor ${isDisabled ? 'duration-editor-disabled' : ''}`}
-      contentEditable={!isDisabled}
-      suppressContentEditableWarning
-      role="textbox"
-      title={`${minuteValue} minutes`}
-      onBlur={(event) => {
-        const minuteNext = parseDuration(event.currentTarget.textContent ?? '')
-        if (minuteNext !== null) onCommit(minuteNext)
-        event.currentTarget.textContent = formatDuration(minuteNext ?? minuteValue)
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault()
-          event.currentTarget.blur()
-        }
-        if (event.key === 'Escape') {
-          event.currentTarget.textContent = textValue
-          event.currentTarget.blur()
-        }
-      }}
-    >
-      {textValue}
-    </div>
-  )
-}
-
 const RetentionPolicyControl = observer(function RetentionPolicyControl({
   value,
   isDisabled
@@ -218,59 +206,83 @@ const RetentionPolicyControl = observer(function RetentionPolicyControl({
   const store = value as PopupStore | null
   if (!store) return <div className="snapshot-workspace-loading">Loading cleaning policy...</div>
   const isLocked = isDisabled === true || store.isSnapshotBusy
-  const tiers = store.snapshotConfig.retentionTiers
   const maintenance = store.snapshotMaintenance
 
+  // The tiers are rows of a key/value editor (refer to /doc/snapshot.md
+  // "Cleaning policy editor"): the key is the age limit of the tier, the value
+  // its minimum spacing. The store sorts the tiers by age after every edit.
+  // The editor's message line stays hidden; the popup message bar shows the
+  // outcome, including a save it already reports.
   return (
     <div className="retention-panel">
-      <div className="retention-tier-list">
-        <div className="retention-tier-header">
-          <div>Snapshot age up to</div>
-          <div>Minimum spacing</div>
-        </div>
-        {tiers.map((tier, tierIndex) => (
-          <div className="retention-tier-row" key={`${tier.ageMaxMinute}-${tierIndex}`}>
-            {tier.ageMaxMinute === null ? (
-              <div className="retention-tier-forever" title="No maximum age">Older</div>
-            ) : (
-              <DurationEditor
-                minuteValue={tier.ageMaxMinute}
-                isDisabled={isLocked}
-                onCommit={(minuteNext) => {
-                  store.updateSnapshotConfig({
-                    retentionTiers: tiers.map((tierCurrent, indexCurrent) => (
-                      indexCurrent === tierIndex
-                        ? { ...tierCurrent, ageMaxMinute: minuteNext }
-                        : tierCurrent
-                    ))
-                  })
-                }}
-              />
-            )}
-            <DurationEditor
-              minuteValue={tier.spacingMinMinute}
-              isDisabled={isLocked}
-              onCommit={(minuteNext) => {
-                store.updateSnapshotConfig({
-                  retentionTiers: tiers.map((tierCurrent, indexCurrent) => (
-                    indexCurrent === tierIndex
-                      ? { ...tierCurrent, spacingMinMinute: minuteNext }
-                      : tierCurrent
-                  ))
-                })
-              }}
-            />
-          </div>
-        ))}
+      <div className="retention-description">
+        Snapshots are thinned out as they age. Each row sets how far apart the
+        kept snapshots must be for snapshots up to that age; the Older row covers
+        everything beyond the last age. The newest snapshot and pinned
+        snapshots are always kept.
       </div>
-      <button
-        type="button"
-        className="snapshot-clean-button"
-        disabled={isLocked}
-        onClick={() => store.cleanSnapshots()}
-      >
-        Run Cleaning Now
-      </button>
+      <MetadataKeyValues
+        data={{
+          headerKeyText: 'Snapshot age up to',
+          headerValueText: 'Keep one snapshot every',
+          rows: store.retentionRows,
+          selectedRowId: store.retentionRowIdSelected
+        }}
+        config={{
+          isLocked,
+          isTitleVisible: false,
+          isMessageVisible: false,
+          isMoveVisible: false,
+          labelTextByButtonId: { addAtEnd: 'Add' },
+          keyColWidth: '140px'
+        }}
+        compActionsAfter={(
+          <>
+            <button
+              type="button"
+              className="control-bar-button"
+              disabled={isLocked}
+              title="Replace the policy with the built-in default tiers"
+              onClick={() => { void store.resetRetentionTiers() }}
+            >
+              Restore Default Policy
+            </button>
+            <button
+              type="button"
+              className="control-bar-button"
+              disabled={isLocked}
+              title="Apply the policy to the stored snapshots now"
+              onClick={() => store.cleanSnapshots()}
+            >
+              Run Cleaning Now
+            </button>
+          </>
+        )}
+        onEvent={(eventType, eventData) => {
+          if (eventType === 'selectedRowIdChange') {
+            store.setRetentionRowIdSelected((eventData.selectedRowId as string | null) ?? null)
+            return undefined
+          }
+          if (eventType === 'cellUpdate') {
+            return store.updateRetentionTierCell(
+              String(eventData.rowId),
+              eventData.field as 'key' | 'value',
+              String(eventData.nextValue ?? '')
+            )
+          }
+          if (eventType === 'addAtEnd') return store.addRetentionTier('end', null)
+          if (eventType === 'addAbove') {
+            return store.addRetentionTier('above', (eventData.selectedRowId as string | null) ?? null)
+          }
+          if (eventType === 'addBelow') {
+            return store.addRetentionTier('below', (eventData.selectedRowId as string | null) ?? null)
+          }
+          if (eventType === 'delete') {
+            return store.deleteRetentionTier((eventData.selectedRowId as string | null) ?? null)
+          }
+          return undefined
+        }}
+      />
       {maintenance.snapshotLastErrorText ? (
         <div className="snapshot-error-text">{maintenance.snapshotLastErrorText}</div>
       ) : null}
@@ -483,7 +495,6 @@ const SnapshotWorkspaceControl = observer(function SnapshotWorkspaceControl({
           </div>
         </TabsOnTopTab>
         {store.snapshotDetailIds.map((snapshotId) => {
-          const snapshot = store.snapshotById.get(snapshotId) ?? null
           const metadata = store.snapshots.find((item) => item.snapshotId === snapshotId)
           return (
             <TabsOnTopTab
@@ -491,83 +502,7 @@ const SnapshotWorkspaceControl = observer(function SnapshotWorkspaceControl({
               tabKey={`snapshot:${snapshotId}`}
               label={metadata?.snapshotGenerateAtText ?? snapshotId}
             >
-              {snapshot ? (
-                <SnapshotView
-                  data={{
-                    snapshot,
-                    windowSourceIdSelected:
-                      store.windowSourceIdSelectedBySnapshotId.get(snapshotId) ?? null,
-                    tabIdsSelected: store.getTabIdsSelected(snapshotId),
-                    buttonOffsetLeft: store.getButtonOffsetLeft(`snapshot-detail:${snapshotId}`),
-                    isBatchRestore: store.isBatchRestore,
-                    search: store.getSnapshotSearchViewData(snapshotId) ?? undefined
-                  }}
-                  config={{
-                    isBusy,
-                    bodyHeight: 220,
-                    colWidthById: store.getFolderColWidthById(`snapshot-detail:${snapshotId}`)
-                  }}
-                  onEvent={(eventType, eventData) => {
-                    if (eventType === 'windowSourceIdSelectedChange') {
-                      store.setWindowSourceIdSelected(
-                        snapshotId,
-                        Number(eventData.windowSourceId)
-                      )
-                    }
-                    if (eventType === 'tabIdsSelectedChange') {
-                      store.setTabIdsSelected(
-                        snapshotId,
-                        [...(eventData.tabIds as string[] ?? [])].map(String)
-                      )
-                    }
-                    if (eventType === 'searchTextInputChange') {
-                      store.setSnapshotSearchTextInput(
-                        snapshotId,
-                        String(eventData.text ?? '')
-                      )
-                    }
-                    if (eventType === 'contextEnterAttempt') {
-                      void store.enterSnapshotContext(snapshotId)
-                    }
-                    if (eventType === 'contextExitAttempt') {
-                      store.exitSnapshotContext(snapshotId)
-                    }
-                    if (eventType === 'contextLoadMoreAttempt') {
-                      return store.loadMoreSnapshotContext(
-                        snapshotId,
-                        eventData.direction as 'before' | 'after'
-                      )
-                    }
-                    if (eventType === 'snapshotRestoreAttempt') {
-                      store.restoreSnapshot(snapshotId)
-                    }
-                    if (eventType === 'snapshotRestoreModeChange') {
-                      store.setBatchRestore(Boolean(eventData.isBatchRestore))
-                    }
-                    if (eventType === 'snapshotDeleteAttempt') {
-                      store.deleteSnapshots([snapshotId])
-                    }
-                    if (eventType === 'snapshotRefreshAttempt') {
-                      store.refreshSnapshotDetail(snapshotId)
-                    }
-                    if (eventType === 'buttonOffsetChange') {
-                      store.setButtonOffsetLeft(
-                        `snapshot-detail:${snapshotId}`,
-                        Number(eventData.offsetLeft)
-                      )
-                    }
-                    if (eventType === 'colWidthByIdChange') {
-                      store.setFolderColWidthById(
-                        `snapshot-detail:${snapshotId}`,
-                        eventData.colWidthById as Record<string, number>
-                      )
-                    }
-                    return undefined
-                  }}
-                />
-              ) : (
-                <div className="snapshot-detail-loading">Loading snapshot detail...</div>
-              )}
+              <SnapshotDetailPanel store={store} snapshotId={snapshotId} isBusy={isBusy} />
             </TabsOnTopTab>
           )
         })}
@@ -594,6 +529,10 @@ const PopupConfigContent = observer(function PopupConfigContent({
   const settings = {
     searchWorkspaceMode: store,
     searchWorkspace: store,
+    duplicateMode: store,
+    duplicateWorkspace: store,
+    duplicate_keep_policy: store.duplicate.keepPolicy,
+    duplicate_pinned_protected: store.duplicate.isPinnedProtected,
     remoteWorkspace: store,
     enable_move_new_tab_next_to_current: store.isMoveNewTabNextToCurrentEnabled,
     search_context_tab_count_side: store.tabContextCountSide,
@@ -646,6 +585,64 @@ const PopupConfigContent = observer(function PopupConfigContent({
               }
             ]
           }
+        ]
+      },
+      {
+        id: 'duplicate_subtab',
+        name: 'Duplicates',
+        type: 'subtab',
+        children: [
+          {
+            id: 'duplicateMode',
+            label: 'Duplicates panel mode',
+            type: 'custom',
+            compName: 'duplicateMode',
+            isFullWidth: true,
+            defaultValue: null
+          },
+          store.duplicate.mode === 'options'
+            ? {
+              id: 'duplicate_options',
+              label: 'Closing duplicate tabs',
+              type: 'group',
+              children: [
+                {
+                  id: 'duplicate_keep_policy',
+                  label: 'Tab kept in a group',
+                  description: 'If no current, pinned or active tab decides',
+                  type: 'enum',
+                  options: [
+                    { value: 'recent', labelText: 'Most recently used' },
+                    { value: 'first', labelText: 'Leftmost' },
+                    { value: 'last', labelText: 'Rightmost' }
+                  ],
+                  defaultValue: duplicateKeepPolicyDefault
+                },
+                {
+                  id: 'duplicate_pinned_protected',
+                  label: 'Keep pinned tabs open',
+                  description: 'Close Extras and Close Others never close a pinned tab',
+                  type: 'boolean',
+                  defaultValue: true
+                }
+              ]
+            }
+            : {
+              id: 'duplicate_group',
+              label: 'Duplicate tabs',
+              type: 'group',
+              isFrameVisible: false,
+              children: [
+                {
+                  id: 'duplicateWorkspace',
+                  label: 'Duplicate tabs',
+                  type: 'custom',
+                  compName: 'duplicateWorkspace',
+                  isFullWidth: true,
+                  defaultValue: null
+                }
+              ]
+            }
         ]
       },
       {
@@ -883,6 +880,8 @@ const PopupConfigContent = observer(function PopupConfigContent({
     getComp: (compName: string) => {
       if (compName === 'searchWorkspaceMode') return SearchWorkspaceModeControl
       if (compName === 'searchWorkspace') return SearchWorkspaceControl
+      if (compName === 'duplicateMode') return DuplicateModeControl
+      if (compName === 'duplicateWorkspace') return DuplicateWorkspaceControl
       if (compName === 'remoteWorkspace') return RemoteWorkspaceControl
       if (compName === 'badgeTabCount') return BadgeTabCountControl
       if (compName === 'localStorageOverview') return LocalStorageOverviewControl
@@ -923,6 +922,9 @@ const PopupConfigContent = observer(function PopupConfigContent({
           return undefined
         }
         const valueId = eventData.valueId ?? ''
+        if (valueId.startsWith('duplicate_')) {
+          return store.duplicate.updateSetting(valueId, eventData.value)
+        }
         if (snapshotConfigKeys.has(valueId)) {
           const value = (
             valueId === 'snapshotIntervalMinute' ||

@@ -3,6 +3,7 @@
 Thumbs.db
 
 /copy_to_dest.py
+/deploy-chrome-win.sh
 
 # Editor directories and files
 .idea
@@ -30,7 +31,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-issue_*.md
+update*.md
 
 # real config, refer to config-two-layer
 config.0.*

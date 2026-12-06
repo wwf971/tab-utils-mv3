@@ -266,69 +266,6 @@
   font-size: 12px;
 }
 
-.retention-tier-list {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 4px;
-  border-top: 1px solid #e2e8f0;
-}
-
-.retention-tier-header,
-.retention-tier-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  padding: 2px 4px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.retention-tier-header {
-  min-height: 22px;
-  background: #f8fafc;
-  color: #64748b;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.retention-tier-row {
-  min-height: 28px;
-}
-
-.retention-tier-forever,
-.duration-editor {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 24px;
-  padding: 3px 2px;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  background: transparent;
-  color: #1f2937;
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-.duration-editor {
-  cursor: text;
-  outline: none;
-}
-
-.duration-editor:focus {
-  border-bottom-color: #3b82f6;
-  background: #f8fafc;
-}
-
-.duration-editor-disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-
-.retention-tier-forever {
-  color: #64748b;
-}
-
 .snapshot-storage-warning,
 .snapshot-error-text {
   color: #a33a2b;
@@ -358,23 +295,14 @@
   padding: 0 4px 4px;
 }
 
-.snapshot-clean-button {
-  min-height: 24px;
-  padding: 2px 7px;
-  border: 1px solid #cbd5e1;
-  border-radius: 2px;
-  background: #ffffff;
-  color: #334155;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
+.retention-description {
+  margin-bottom: 4px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 15px;
 }
 
-.snapshot-clean-button:hover {
-  background: #f1f5f9;
-}
-
-.snapshot-clean-button:disabled {
-  cursor: default;
-  opacity: 0.48;
+/* the built-in row buttons and the policy buttons share one wrapping row */
+.retention-panel .metadata-kv-actions {
+  flex-wrap: wrap;
 }

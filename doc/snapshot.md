@@ -137,7 +137,7 @@ Private windows are controlled by `isPrivateIncluded`. The default is false. Cha
 
 `snapshotSizeByte` is the UTF-8 byte length of the serialized snapshot with `metadata.snapshotSizeByte` omitted. Omitting the field avoids a self-referential size calculation.
 
-Actual snapshot storage usage is measured with `storage.local.getBytesInUse(snapshotKeys)`. Event-log usage and total extension-local usage are measured separately. If that method is unavailable (Firefox does not implement it), the fallback sums sizes recorded in catalog metadata: `snapshotSizeByte` per snapshot item and `chunkSizeByte` per event chunk. The fallback must not read stored bodies only to measure them; on a large store that caused repeated memory spikes and could freeze the browser (refer to [Firefox freeze and crash notes](./issue_firefox_crash.md)). The fallback is an estimate and is marked as such in maintenance state.
+Actual snapshot storage usage is measured with `storage.local.getBytesInUse(snapshotKeys)`. Event-log usage and total extension-local usage are measured separately. If that method is unavailable (Firefox does not implement it), the fallback sums sizes recorded in catalog metadata: `snapshotSizeByte` per snapshot item and `chunkSizeByte` per event chunk. The fallback must not read stored bodies only to measure them; on a large store that caused repeated memory spikes and could freeze the browser (refer to [Firefox freeze and crash notes](./update-20260729-tab-utils-firefox-crash.md)). The fallback is an estimate and is marked as such in maintenance state.
 
 ## Event data
 
@@ -360,7 +360,7 @@ If a chunk contains both old and new events, the whole chunk remains. Cleanup do
 
 ## Snapshot retention
 
-Retention removes snapshots that are too close together as they age.
+Retention removes snapshots that are too close together as they age. The policy is a list of tiers. Each tier covers snapshots up to an age and sets the minimum spacing between the snapshots kept in that age range. The last tier has no age limit and covers everything older than the previous tier; the popup names it `Older`.
 
 Default tiers:
 
@@ -373,24 +373,24 @@ Age from now       Minimum spacing
 Older than 30 days 29 days 23 hours
 ```
 
-All tier boundaries and minimum spacings are configurable. The default five-minute snapshot alarm normally leaves every recent snapshot because adjacent snapshots are more than four minutes apart.
+All tier boundaries and minimum spacings are configurable. The default spacings sit slightly under the round values (4 minutes rather than 5, 23 hours rather than 24, ...) on purpose: snapshots are taken by an alarm whose actual interval jitters around the configured one, so a spacing equal to the snapshot interval would drop snapshots that arrived a few seconds early. With the default five-minute snapshot alarm every recent snapshot is kept because adjacent snapshots are more than four minutes apart.
 
 The retention algorithm:
 
-1. Sort complete snapshot catalog items from newest to oldest.
-2. Divide them by current age.
-3. In each non-empty tier, keep the newest item.
-4. Continue toward older items in that tier.
+1. Sort complete snapshot catalog items from oldest to newest.
+2. Divide them by current age into the tiers.
+3. In each non-empty tier, keep the oldest item.
+4. Continue toward newer items in that tier.
 5. Keep an item when its distance from the last kept item is at least the tier minimum spacing.
-6. Remove the other items only after the complete keep set is known.
-7. Never remove the newest complete snapshot.
-8. Never remove a pinned snapshot.
+6. A pinned item is always kept and becomes the last kept item.
+7. Remove the other items only after the complete keep set is known.
+8. Never remove the newest complete snapshot.
 
-The first snapshot in adjacent tiers can be close to the last snapshot in the previous tier. Preserving the newest snapshot of each tier makes boundary behavior stable and understandable.
+The walk must start at the oldest item of each tier. Snapshots age continuously, so the items of a tier change on every cleaning run: new items enter at the young end and old items leave at the old end. The oldest item of a tier was kept by the previous run (it was then the oldest item of the same tier, or the last kept item of the younger tier, which has a smaller spacing), so anchoring there keeps the same items run after run and each kept item moves from tier to tier unchanged. Anchoring at the newest item instead picks a new anchor on every run, the set of kept items shifts each time, and after a few runs a tier with a long spacing keeps nothing but the ever-changing newest item. That was the cause of the old behaviour where every snapshot older than one week disappeared.
 
 These values are minimum kept spacings, not maximum recovery gaps. Browser sleep, shutdown, alarm delay, write failure, or disabled capture can create a larger gap.
 
-The oldest tier has no age limit. Its snapshots remain at roughly monthly spacing for as long as storage is available.
+The `Older` tier has no age limit. Its snapshots remain at roughly monthly spacing for as long as storage is available.
 
 ## Settings
 
@@ -422,7 +422,7 @@ Feature settings are stored as one small `snapshotConfigV1` object in `storage.s
 }
 ```
 
-Validation requires positive alarm and spacing values, ascending age boundaries, and bounded chunk limits. Invalid saved values fall back individually to defaults and produce a settings warning.
+Validation requires positive alarm and spacing values, ascending age boundaries, a last tier without age limit, and bounded chunk limits. Invalid saved values fall back individually to defaults and produce a settings warning; the tier list is one value, so an invalid tier list falls back to the default tiers as a whole.
 
 Changing either interval recreates its alarm. A successful manual snapshot resets both alarm schedules. Disabling snapshots removes the snapshot alarm but does not delete stored data. Disabling event logging closes the active chunk and stops new event writes.
 
@@ -432,15 +432,25 @@ The Common popup tab shows snapshot count and size, event count and size, and to
 
 The configurable warning threshold applies to the total size of all snapshots. Total extension-local usage is also shown because the browser quota applies to snapshots, event logs, and other local records together. When snapshot usage reaches the threshold, the popup shows an inline warning. It must not use a browser alert or confirmation dialog.
 
-The popup uses a fixed larger size and top configuration tabs for Common and Snapshots. The Snapshots tab contains automatic-capture settings, a fixed-height `FolderView` snapshot list, a horizontally scrollable control button group, and the cleaning policy. Snapshot rows display the required formatted timestamp as their name, a pinned-state column, and separate window and tab count columns.
+The popup uses a fixed larger size and top configuration tabs for Common and Snapshots. The Snapshots tab contains automatic-capture settings, a fixed-height `FolderView` snapshot list, a horizontally scrollable control bar, and the cleaning policy editor. Snapshot rows display the required formatted timestamp as their name, a pinned-state column, and separate window and tab count columns.
 
-The snapshot workspace uses `TabsOnTop`. Its first tab is the snapshot list and cannot be closed. Opening detail creates or focuses one detail tab per snapshot. Each detail has a window sidebar and a fixed-height `FolderView` tab table. Deleting a snapshot from its detail closes that detail tab after storage deletion succeeds.
+Every button row of the popup (snapshot list, snapshot detail, tab search, remote tabs) is the shared `ControlBar` of `frontend-common`, so the rows share one style: one row high, scrolled horizontally with the mouse wheel when the buttons do not fit, the scroll offset remembered by the caller. Plain buttons elsewhere in the popup reuse its `control-bar-button` class.
+
+The snapshot workspace uses `TabsOnTop`. Its first tab is the snapshot list and cannot be closed. Opening detail creates or focuses one detail tab per snapshot. Each detail (`SnapshotView` in `frontend-common`, wrapped by the popup `SnapshotDetailPanel`) has a control bar and the shared `WindowTabView` in item mode: the window sidebar on the left, and the tabs of the selected window as `TabItem` rows, the same look as the Windows view of the Search tab. The control bar stays one row high. Its search field takes one line of plain text: pasting drops the copied font and other style, and the bar's own style keeps that height even if a large font is pasted in. Deleting a snapshot from its detail closes that detail tab after storage deletion succeeds.
+
+Right-clicking a tab row of a snapshot detail opens a menu anchored to the row: show or exit the search context of that tab, open the selected tabs in the browser, and copy the selected tabs as `url | title` lines. Right-clicking a window in the sidebar selects it and opens a menu to open or copy all tabs of that window. Double-clicking a tab row opens that tab in the browser.
 
 `PopupStore` is the popup source of truth. It owns settings, selected rows, open detail tabs, active tabs, selected detail windows, column widths, button offsets, request status, and loaded snapshot data. Render components receive data and configuration and send change attempts back to the store.
 
 The Restore panel is documented in [Snapshot recovery](./snapshot_recover.md#restore-panel).
 
-Retention durations are displayed as readable text such as `6 days 23 hours`. Each duration element uses its `title` property to expose the exact minute count and supports committing a readable duration or exact minute value. Manual cleaning locks the complete configuration panel until cleaning finishes.
+### Cleaning policy editor
+
+The cleaning policy is edited as a key/value table (`MetadataKeyValues` of `react-comp-misc`): the key column is the age limit of a tier (`Snapshot age up to`), the value column its minimum spacing (`Keep one snapshot every`). Durations are shown as readable text such as `6 days 23 hours`; a committed value accepts the same text, short units (`30d`, `23h`, `55m`, `2w`) or a plain minute count. The rows are always ordered by age; the store sorts the tiers after every edit, so a row moves to its place when its age changes and there are no move buttons.
+
+The last row is `Older`. Its age cannot be edited and it cannot be deleted, because it is the tier that covers every snapshot beyond the previous age; only its spacing is editable. `Add` inserts a tier between the last limited tier and `Older` (age doubled from the last limited tier, spacing halfway); `Add Above` and `Add Below` insert next to the selected row, with age and spacing halfway between the neighbours. `Delete` removes the selected row. `Restore Default Policy` replaces the whole list with the default tiers. `Run Cleaning Now` applies the policy immediately.
+
+Every edit is validated in the popup (positive durations, no two tiers with the same age, `Older` last) and the result is `{code, message}`. The editor draws no message line of its own: a save already reports its outcome on the popup message bar, and a result that stops before a save (for example deleting the `Older` row, or a duration the editor cannot read) is reported on that same bar. The saved configuration returned by the background is compared with the sent one, so a fallback to the default tiers by the background validation is reported instead of silently shown. Manual cleaning locks the complete configuration panel until cleaning finishes.
 
 Manual actions include:
 
@@ -510,7 +520,7 @@ The shared browser-event handler dispatches to live state, the event logger, and
 
 The root package scripts must include new background files in both Chrome and Firefox archives. The Firefox `background.scripts` list and Chrome `background.service_worker` entry must load modules in a compatible order.
 
-`popup/src/App.tsx` remains the settings and maintenance UI. Snapshot data management stays in the background and is accessed through runtime messages. Large snapshot objects are not placed in `storage.sync`.
+`popup/src/App.tsx` remains the settings and maintenance UI; `popup/src/SnapshotDetailPanel.tsx` is the snapshot detail with its right-click menus, and `popup/src/durationText.ts` formats and parses the readable durations of the cleaning policy editor. Snapshot data management stays in the background and is accessed through runtime messages. Large snapshot objects are not placed in `storage.sync`.
 
 The local development browser mock needs `storage.local`, `storage.session`, alarms, usage measurement, and the new runtime-message actions before the popup status and maintenance controls can be tested outside an installed extension.
 

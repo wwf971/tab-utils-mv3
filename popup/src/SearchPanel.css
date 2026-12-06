@@ -46,12 +46,13 @@
   pointer-events: none;
 }
 
-.tab-search-control-button,
+/* same metrics as .control-bar-button (frontend-common ControlBar.css) */
 .tab-search-load-more {
-  min-height: 25px;
-  padding: 2px 7px;
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 2px 8px;
   border: 1px solid #cbd5e1;
-  border-radius: 1px;
+  border-radius: 2px;
   color: #334155;
   background: #ffffff;
   font: inherit;
@@ -60,33 +61,13 @@
   white-space: nowrap;
 }
 
-.tab-search-control-button:disabled,
+.tab-search-load-more:hover {
+  background: #f1f5f9;
+}
+
 .tab-search-load-more:disabled {
   cursor: default;
   opacity: 0.45;
-}
-
-.tab-search-load-more {
-  align-self: flex-start;
-}
-
-/* Fixed width keeps the button from jittering between Context and Exit Context */
-.tab-search-control-button-context {
-  min-width: 88px;
-}
-
-.tab-search-control-viewport {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.tab-search-control-track {
-  display: flex;
-  width: max-content;
-  min-width: max-content;
-  align-items: stretch;
-  gap: 3px;
 }
 
 .tab-search-message {

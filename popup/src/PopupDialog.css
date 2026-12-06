@@ -1,0 +1,159 @@
+/* Shared look of a dialog shown inside the popup: a backdrop over the whole
+   popup and one panel in it, with a title, explaining text, a form of label
+   and field rows, and the action buttons at the bottom right. The buttons
+   are .control-bar-button with its -primary and -danger variants
+   (frontend-common ControlBar.css). New dialogs use
+   these classes instead of restyling their own frame. */
+
+.popup-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  /* anchored at the top: a message appearing in the dialog grows it
+     downward and never moves the fields above it */
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 8px 8px;
+  background: rgba(17, 24, 39, 0.35);
+}
+
+.popup-dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  padding: 9px 12px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 2px;
+  background: #f8fafc;
+  color: #1f2937;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.popup-dialog-narrow {
+  max-width: 400px;
+}
+
+.popup-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* the height of a button, so a button appearing in it moves nothing */
+  min-height: 24px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* A small mark beside the title, e.g. "built-in" */
+.popup-dialog-mark {
+  padding: 0 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 2px;
+  color: #475569;
+  background: #ffffff;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 15px;
+}
+
+.popup-dialog-title .control-bar-button {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.popup-dialog-text {
+  color: #475569;
+}
+
+/* Label column, then the field or value column. A message under a field
+   (hint, error) sits in the field column. */
+.popup-dialog-form {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.popup-dialog-label {
+  color: #374151;
+}
+
+.popup-dialog-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 3px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 1px;
+  color: #1f2937;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.popup-dialog-input:focus {
+  border-color: #60a5fa;
+}
+
+.popup-dialog-input::placeholder {
+  color: #9aa0a6;
+}
+
+.popup-dialog-input-error,
+.popup-dialog-input-error:focus {
+  border-color: #f87171;
+}
+
+.popup-dialog-hint,
+.popup-dialog-error {
+  grid-column: 2;
+  margin-top: -2px;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.popup-dialog-hint {
+  color: #64748b;
+}
+
+/* A note whose hint takes two lines keeps that height when an error of one
+   line replaces it. */
+.popup-dialog-note-two-line {
+  min-height: 30px;
+}
+
+.popup-dialog-error {
+  color: #a33a2b;
+}
+
+/* A value read from the dialog's state stands at the right of its row. */
+.popup-dialog-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  user-select: text;
+}
+
+.popup-dialog-value-muted {
+  color: #64748b;
+}
+
+.popup-dialog-value-error {
+  color: #a33a2b;
+}
+
+.popup-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}

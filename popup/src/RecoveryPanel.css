@@ -45,9 +45,10 @@
   border-top: 1px solid #e2e8f0;
 }
 
+/* same metrics as .control-bar-button (frontend-common ControlBar.css) */
 .recovery-button {
-  min-height: 23px;
-  padding: 2px 6px;
+  min-height: 24px;
+  padding: 2px 8px;
   border: 1px solid #cbd5e1;
   border-radius: 2px;
   background: #ffffff;

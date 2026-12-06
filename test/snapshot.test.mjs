@@ -83,16 +83,24 @@ test('retention never removes pinned snapshots', async () => {
   const api = await loadSnapshotApi(['snapshot-base.js', 'snapshot-retention.js'])
   const timeNowMs = 1_800_000_000_000
   const config = api.cloneValue(api.snapshotConfigDefault)
+  // The oldest snapshot of the tier is the kept anchor. The pinned snapshot one
+  // minute after it is kept although it is closer than the tier spacing, and
+  // it becomes the new anchor; the unpinned one close after it is removed.
   const items = [
     { snapshotId: 'newest', snapshotGenerateAtMs: timeNowMs, isPinned: false },
     {
+      snapshotId: 'unpinned-close',
+      snapshotGenerateAtMs: timeNowMs - 4 * 60000,
+      isPinned: false
+    },
+    {
       snapshotId: 'pinned-close',
-      snapshotGenerateAtMs: timeNowMs - 60000,
+      snapshotGenerateAtMs: timeNowMs - 5 * 60000,
       isPinned: true
     },
     {
-      snapshotId: 'unpinned-close',
-      snapshotGenerateAtMs: timeNowMs - 2 * 60000,
+      snapshotId: 'oldest',
+      snapshotGenerateAtMs: timeNowMs - 6 * 60000,
       isPinned: false
     }
   ]
@@ -100,6 +108,42 @@ test('retention never removes pinned snapshots', async () => {
   assert.deepEqual(
     Array.from(api.getSnapshotIdsDeleteByRetention(items, config, timeNowMs)),
     ['unpinned-close']
+  )
+})
+
+// One cleaning run cannot show the anchoring bug: snapshots must age through
+// the tiers while cleaning runs again and again. Forty days of snapshots every
+// five minutes, cleaned every ten minutes, must leave a spread in every tier.
+test('retention keeps a spread in every tier after weeks of cleaning', async () => {
+  const api = await loadSnapshotApi(['snapshot-base.js', 'snapshot-retention.js'])
+  const config = api.cloneValue(api.snapshotConfigDefault)
+  const minuteMs = 60000
+  const timeEndMs = 40 * 1440 * minuteMs
+  let items = []
+  let timeMs = 0
+  for (; timeMs <= timeEndMs; timeMs += 5 * minuteMs) {
+    items.push({ snapshotId: `s${timeMs}`, snapshotGenerateAtMs: timeMs })
+    if ((timeMs / minuteMs) % 10 === 0) {
+      const idsDelete = new Set(api.getSnapshotIdsDeleteByRetention(items, config, timeMs))
+      items = items.filter((item) => !idsDelete.has(item.snapshotId))
+    }
+  }
+  const timeNowMs = items.at(-1).snapshotGenerateAtMs
+  const countByTier = config.retentionTiers.map(() => 0)
+  for (const item of items) {
+    const ageMinute = (timeNowMs - item.snapshotGenerateAtMs) / minuteMs
+    const tierIndex = config.retentionTiers.findIndex((tier) => (
+      tier.ageMaxMinute === null || ageMinute < tier.ageMaxMinute
+    ))
+    countByTier[tierIndex] += 1
+  }
+
+  // up to 1 hour: every snapshot; 1 hour to 1 day: about hourly;
+  // 1 to 7 days: about daily; 7 to 30 days: about weekly; older: one
+  assert.deepEqual(
+    Array.from(countByTier).map((count, index) => count >= [12, 20, 5, 3, 1][index]),
+    [true, true, true, true, true],
+    `kept per tier: ${countByTier.join(', ')}`
   )
 })
 

@@ -480,11 +480,16 @@
 
   function applyTabActivated(state, change) {
     const windowItem = findWindow(state, change.windowSourceId)
-    if (!windowItem || !findTabInWindow(windowItem, change.tabSourceId)) {
+    const tab = windowItem ? findTabInWindow(windowItem, change.tabSourceId) : null
+    if (!windowItem || !tab) {
       if (!isWindowExcluded(change.windowSourceId)) queueRefresh()
       return false
     }
     setTabActive(state, windowItem, change.tabSourceId)
+    // the browser's lastAccessed is the time the tab last became active; the
+    // scan reads it once, activations keep it current (duplicate tabs keep
+    // the most recently used tab by it)
+    if (Number.isFinite(change.changeAtMs)) tab.lastAccessedAtMs = change.changeAtMs
     return true
   }
 

@@ -13,6 +13,18 @@ import {
 } from './TabSearchCore'
 import { TabBringCore, type TabBringRef } from './TabBringCore'
 import { RemoteStore, type RemoteUploadTab } from './remote/RemoteStore'
+import { DuplicateStore } from './duplicate/DuplicateStore'
+import { formatDuration, parseDuration } from './durationText'
+
+// Result of a cleaning policy edit, in the shape MetadataKeyValues expects.
+export interface EditResult {
+  code: number
+  message: string
+}
+
+// Row id of a cleaning policy tier in the policy editor: its age limit in
+// minutes, or this id for the last tier, which has no age limit.
+export const retentionRowIdOlder = 'older'
 
 // One tab as the clipboard copy operations see it (refer to copyTabsText).
 export interface TabCopyItem {
@@ -169,6 +181,8 @@ export class PopupStore {
   snapshotMessageState: SnapshotMessageState = snapshotMessageIdle
   snapshotDetailIds: string[] = []
   snapshotTabActiveId = 'snapshot-list'
+  // Selected row of the cleaning policy editor (refer to retentionRows).
+  retentionRowIdSelected: string | null = null
   snapshotById = new Map<string, SnapshotDetailData>()
   snapshotDetailIdLoading = new Set<string>()
   isBatchRestore = true
@@ -250,9 +264,12 @@ export class PopupStore {
   remote = new RemoteStore({
     getContextCountSide: () => this.tabContextCountSide
   })
+  // Duplicate tab detection, in its own store. Refer to
+  // /doc/tab_duplicate.md.
+  duplicate = new DuplicateStore()
 
   constructor() {
-    makeAutoObservable(this, { remote: false }, { autoBind: true })
+    makeAutoObservable(this, { remote: false, duplicate: false }, { autoBind: true })
   }
 
   get isSnapshotBusy() {
@@ -262,6 +279,7 @@ export class PopupStore {
   async initialize() {
     this.startRecoveryUpdates()
     void this.remote.init()
+    void this.duplicate.init()
     try {
       const [settingsResult, snapshotResponse] = await Promise.all([
         chrome.storage.sync.get([
@@ -312,6 +330,10 @@ export class PopupStore {
   applySnapshotState(state: SnapshotState) {
     if (JSON.stringify(this.snapshotConfig) !== JSON.stringify(state.config)) {
       this.snapshotConfig = state.config
+      const isRowSelectedPresent = state.config.retentionTiers.some(
+        (tier) => getRetentionRowId(tier) === this.retentionRowIdSelected
+      )
+      if (!isRowSelectedPresent) this.retentionRowIdSelected = null
     }
     if (
       this.snapshotMaintenance.snapshotCount !== state.maintenance.snapshotCount ||
@@ -338,6 +360,8 @@ export class PopupStore {
 
   setConfigSubtabId(subtabId: string) {
     this.configSubtabId = subtabId
+    // the duplicate check runs and follows browser changes only while shown
+    this.duplicate.setVisible(subtabId === 'duplicate_subtab')
   }
 
   setSnapshotTabActiveId(tabId: string) {
@@ -363,6 +387,7 @@ export class PopupStore {
       this.tabSearch.queueContextRefresh()
       this.tabBring?.search.queueSearchRefresh()
       if (this.isWindowsAllUsed) this.queueWindowsAllRefresh()
+      this.duplicate.handleBrowserStateChanged()
     }
     return false
   }
@@ -406,6 +431,7 @@ export class PopupStore {
     this.snapshotSearchById.clear()
     this.closeTabBring()
     this.remote.dispose()
+    this.duplicate.dispose()
   }
 
   // Upload panel in the Search tab: openers resolve the local tabs to upload;
@@ -1468,6 +1494,224 @@ export class PopupStore {
     })
   }
 
+  // --- Cleaning policy editor ---
+  // The tiers of snapshotConfig.retentionTiers are shown as key/value rows:
+  // key = age limit ('Older' for the last tier), value = minimum spacing. The
+  // rows are always ordered by age; the background keeps the tiers sorted, and
+  // every edit here re-sorts before saving. The editor's own message line is
+  // hidden: the popup message bar already shows a save's outcome, and the
+  // results that never reach a save are reported there too.
+
+  get retentionRows() {
+    return this.snapshotConfig.retentionTiers.map((tier) => ({
+      id: getRetentionRowId(tier),
+      key: tier.ageMaxMinute === null ? 'Older' : formatDuration(tier.ageMaxMinute),
+      value: formatDuration(tier.spacingMinMinute)
+    }))
+  }
+
+  setRetentionRowIdSelected(rowId: string | null) {
+    this.retentionRowIdSelected = rowId
+  }
+
+  async updateRetentionTierCell(
+    rowId: string,
+    field: 'key' | 'value',
+    text: string
+  ): Promise<EditResult> {
+    const tiers = this.snapshotConfig.retentionTiers
+    const index = tiers.findIndex((tier) => getRetentionRowId(tier) === rowId)
+    if (index < 0) return this.reportRetentionEdit(-1, 'The row no longer exists')
+    const tier = tiers[index]
+    if (field === 'key' && tier.ageMaxMinute === null) {
+      return this.reportRetentionEdit(
+        -1,
+        'The Older row covers every snapshot beyond the previous age; it has no age limit'
+      )
+    }
+    const minuteNext = parseDuration(text)
+    if (minuteNext === null) {
+      return this.reportRetentionEdit(
+        -1,
+        `"${text.trim()}" is not a duration. Examples: 55 minutes, 23 hours, 6 days 23 hours, 30d`
+      )
+    }
+    const tierNext = field === 'key'
+      ? { ...tier, ageMaxMinute: minuteNext }
+      : { ...tier, spacingMinMinute: minuteNext }
+    const tiersNext = tiers.map((tierCurrent, indexCurrent) => (
+      indexCurrent === index ? tierNext : tierCurrent
+    ))
+    return this.saveRetentionTiers(tiersNext, getRetentionRowId(tierNext))
+  }
+
+  // A new tier goes between two neighbors: 'end' between the last limited tier
+  // and Older, 'above'/'below' next to the selected row. Its age limit and
+  // spacing are the midpoints of the neighbors; before Older the age doubles.
+  async addRetentionTier(
+    position: 'end' | 'above' | 'below',
+    rowIdSelected: string | null
+  ): Promise<EditResult> {
+    const tiers = this.snapshotConfig.retentionTiers
+    let tierBefore: RetentionTier | null
+    let tierAfter: RetentionTier | null
+    if (position === 'end') {
+      tierBefore = tiers.length >= 2 ? tiers[tiers.length - 2] : null
+      tierAfter = tiers[tiers.length - 1] ?? null
+    } else {
+      const index = tiers.findIndex((tier) => getRetentionRowId(tier) === rowIdSelected)
+      if (index < 0) return this.reportRetentionEdit(-1, 'Select a row first')
+      if (position === 'above') {
+        tierBefore = tiers[index - 1] ?? null
+        tierAfter = tiers[index]
+      } else {
+        tierBefore = tiers[index]
+        tierAfter = tiers[index + 1] ?? null
+      }
+    }
+    if (tierBefore?.ageMaxMinute === null) {
+      return this.reportRetentionEdit(-1, 'No row can come after Older')
+    }
+    const ageBefore = tierBefore?.ageMaxMinute ?? 0
+    const ageAfter = tierAfter?.ageMaxMinute ?? null
+    const ageMaxNew = ageAfter === null
+      ? (ageBefore > 0 ? ageBefore * 2 : 60)
+      : Math.round((ageBefore + ageAfter) / 2)
+    if (ageMaxNew <= ageBefore || (ageAfter !== null && ageMaxNew >= ageAfter)) {
+      return this.reportRetentionEdit(
+        -1,
+        `No room for a new age between ${formatDuration(ageBefore)} and ${formatDuration(ageAfter ?? ageBefore)}`
+      )
+    }
+    const spacingBefore = tierBefore?.spacingMinMinute ?? null
+    const spacingAfter = tierAfter?.spacingMinMinute ?? null
+    const spacingNew = spacingBefore !== null && spacingAfter !== null
+      ? Math.round((spacingBefore + spacingAfter) / 2)
+      : Math.max(1, Math.round((spacingBefore ?? spacingAfter ?? 1) / 2))
+    const tierNew: RetentionTier = { ageMaxMinute: ageMaxNew, spacingMinMinute: spacingNew }
+    return this.saveRetentionTiers([...tiers, tierNew], getRetentionRowId(tierNew))
+  }
+
+  async deleteRetentionTier(rowId: string | null): Promise<EditResult> {
+    if (rowId === null) return this.reportRetentionEdit(-1, 'Select a row first')
+    if (rowId === retentionRowIdOlder) {
+      return this.reportRetentionEdit(
+        -1,
+        'The Older row cannot be deleted; it covers every snapshot beyond the previous age'
+      )
+    }
+    const tiers = this.snapshotConfig.retentionTiers
+    const tiersNext = tiers.filter((tier) => getRetentionRowId(tier) !== rowId)
+    if (tiersNext.length === tiers.length) return this.reportRetentionEdit(-1, 'The row no longer exists')
+    return this.saveRetentionTiers(tiersNext, null)
+  }
+
+  async resetRetentionTiers(): Promise<EditResult> {
+    return this.saveRetentionTiers(
+      snapshotConfigDefault.retentionTiers.map((tier) => ({ ...tier })),
+      null,
+      'Default cleaning policy restored'
+    )
+  }
+
+  async saveRetentionTiers(
+    tiersInput: RetentionTier[],
+    rowIdSelectNext: string | null,
+    successText = 'Cleaning policy saved'
+  ): Promise<EditResult> {
+    const tiersSorted = [...tiersInput].sort((tierA, tierB) => {
+      if (tierA.ageMaxMinute === null) return 1
+      if (tierB.ageMaxMinute === null) return -1
+      return tierA.ageMaxMinute - tierB.ageMaxMinute
+    })
+    for (let index = 0; index < tiersSorted.length; index += 1) {
+      const tier = tiersSorted[index]
+      if (!(tier.spacingMinMinute > 0)) {
+        return this.reportRetentionEdit(-1, 'The spacing must be longer than zero')
+      }
+      if (tier.ageMaxMinute !== null && !(tier.ageMaxMinute > 0)) {
+        return this.reportRetentionEdit(-1, 'The age must be longer than zero')
+      }
+      const tierPrevious = tiersSorted[index - 1]
+      if (tierPrevious && tierPrevious.ageMaxMinute === tier.ageMaxMinute) {
+        return this.reportRetentionEdit(
+          -1,
+          `Two rows have the same age (${formatDuration(tier.ageMaxMinute ?? 0)})`
+        )
+      }
+    }
+    if (tiersSorted.length === 0 || tiersSorted[tiersSorted.length - 1].ageMaxMinute !== null) {
+      return this.reportRetentionEdit(-1, 'The policy must end with the Older row')
+    }
+    const isSaved = await this.runSnapshotAction(
+      'config',
+      { action: 'snapshotUpdateConfig', changes: { retentionTiers: tiersSorted } },
+      { loadingText: 'Saving cleaning policy...', successText }
+    )
+    // A failed save already set the popup message bar inside runSnapshotAction.
+    if (!isSaved) return { code: -1, message: this.snapshotMessageState.messageText }
+    // The background validates again and falls back to the defaults on an
+    // invalid policy; the saved config is compared so that fallback is noticed.
+    const isApplied = JSON.stringify(this.snapshotConfig.retentionTiers) === JSON.stringify(tiersSorted)
+    runInAction(() => {
+      this.retentionRowIdSelected = isApplied ? rowIdSelectNext : null
+    })
+    if (!isApplied) {
+      return this.reportRetentionEdit(-1, 'The background rejected the policy and restored the defaults')
+    }
+    // runSnapshotAction already showed successText on the popup message bar.
+    return { code: 0, message: successText }
+  }
+
+  // Shows an edit result on the popup message bar. A save goes through
+  // runSnapshotAction, which sets the bar itself, so this is for the results
+  // that stop before a save.
+  reportRetentionEdit(code: number, message: string): EditResult {
+    this.setSnapshotMessage(code === 0 ? 'success' : 'error', message)
+    return { code, message }
+  }
+
+  // --- Snapshot detail menu actions ---
+
+  // Open the given snapshot tabs as new browser tabs in the current window.
+  async openSnapshotTabs(tabs: TabCopyItem[]) {
+    if (tabs.length === 0) {
+      this.setSnapshotMessage('error', 'Select at least one tab to open')
+      return false
+    }
+    this.setSnapshotMessage('loading', tabs.length === 1 ? 'Opening tab...' : `Opening ${tabs.length} tabs...`)
+    try {
+      for (const tab of tabs) {
+        await chrome.tabs.create({ url: tab.url, active: false })
+      }
+      this.setSnapshotMessage(
+        'success',
+        tabs.length === 1 ? 'Tab opened' : `${tabs.length} tabs opened`
+      )
+      return true
+    } catch (error) {
+      this.setSnapshotMessage('error', getErrorText(error))
+      return false
+    }
+  }
+
+  // Copy snapshot tabs into the clipboard, one '{url} | {title}' line per tab
+  // (refer to /doc/import_export.md), like the Search tab menus.
+  async copySnapshotTabsText(tabs: TabCopyItem[], sourceText = '') {
+    try {
+      if (tabs.length === 0) throw new Error('Select at least one tab to copy')
+      await navigator.clipboard.writeText(getTabsClipboardText(tabs))
+      this.setSnapshotMessage(
+        'success',
+        `Copied ${tabs.length} tab${tabs.length === 1 ? '' : 's'}${sourceText ? ` of ${sourceText}` : ''}`
+      )
+      return true
+    } catch (error) {
+      this.setSnapshotMessage('error', getErrorText(error))
+      return false
+    }
+  }
+
   async openSnapshotDetail(snapshotIdInput?: string) {
     const snapshotId = snapshotIdInput ?? this.snapshotIdsSelected[0]
     if (!snapshotId) {
@@ -1716,6 +1960,10 @@ function getErrorText(error: unknown) {
 // Shared by the window-menu copy and the tab-menu copy.
 function getTabsClipboardText(tabs: Array<{ url: string, title: string }>) {
   return tabs.map((tab) => `${tab.url} | ${tab.title}`).join('\n')
+}
+
+function getRetentionRowId(tier: RetentionTier) {
+  return tier.ageMaxMinute === null ? retentionRowIdOlder : String(tier.ageMaxMinute)
 }
 
 function getSearchViewModeValid(value: unknown): TabSearchViewMode {

@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Tab Utils",
-    "version": "1.3",
+    "version": "1.5",
     "description": "Integrates several useful tab management utilities that make browsing experience smoother.",
     "permissions": [
         "tabs",
@@ -25,6 +25,7 @@
             "background/snapshot-storage.js",
             "background/snapshot-retention.js",
             "background/browser-state.js",
+            "background/tab-duplicate.js",
             "background/event-log.js",
             "background/snapshot-capture.js",
             "background/recovery.js",

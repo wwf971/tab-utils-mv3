@@ -158,7 +158,7 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
         <div className="remote-upload-actions">
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={isBusy || countToUpload === 0}
             onClick={() => void store.applyRemoteUpload()}
           >
@@ -171,7 +171,7 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
           {isBusy ? (
             <button
               type="button"
-              className="tab-search-control-button"
+              className="control-bar-button"
               disabled={panel.isStopRequested}
               onClick={() => remote.requestUploadStop()}
             >
@@ -180,7 +180,7 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
           ) : null}
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={isBusy}
             onClick={() => remote.closeUploadPanel()}
           >

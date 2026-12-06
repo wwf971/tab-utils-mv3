@@ -122,10 +122,9 @@ export const RecoveryPanel = observer(function RecoveryPanel({
           >
             Confirm and restore
           </button>
-          <label className="snapshot-restore-mode">
+          <label className="control-bar-check">
             <input
               type="checkbox"
-              className="snapshot-restore-mode-checkbox"
               checked={store.isBatchRestore}
               disabled={isBusy}
               onChange={(event) => store.setBatchRestore(event.currentTarget.checked)}

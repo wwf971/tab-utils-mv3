@@ -197,7 +197,7 @@ const RemoteAwsDefaultsControl = observer(function RemoteAwsDefaultsControl({
         <div className="remote-login-buttons">
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={store.settingsAction !== null || isAlreadyDefault}
             onClick={() => void store.restoreAwsBuildDefaults()}
           >
@@ -224,7 +224,7 @@ const RemoteLoginControl = observer(function RemoteLoginControl({
         {store.isLoggedIn ? (
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={isBusy}
             onClick={() => void store.logout()}
           >
@@ -233,7 +233,7 @@ const RemoteLoginControl = observer(function RemoteLoginControl({
         ) : (
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={isBusy}
             onClick={() => store.setLoginOpen(true)}
           >
@@ -298,7 +298,7 @@ const RemoteLoginPopup = observer(function RemoteLoginPopup({
         <div className="remote-login-buttons">
           <button
             type="submit"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={isBusy || !store.settingsUsername || !store.settingsPassword}
           >
             Login
@@ -347,7 +347,7 @@ const RemoteAwsStatusControl = observer(function RemoteAwsStatusControl({
       <div className="remote-login-buttons">
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy}
           onClick={() => void store.statusFetch()}
         >
@@ -394,7 +394,7 @@ const RemoteTableStatus = observer(function RemoteTableStatus({
       <div className="remote-login-buttons">
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !store.isLoggedIn}
           onClick={() => void store.tableCheck()}
         >
@@ -402,7 +402,7 @@ const RemoteTableStatus = observer(function RemoteTableStatus({
         </button>
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !store.isLoggedIn}
           onClick={() => void store.tableInit()}
         >
@@ -449,7 +449,7 @@ const RemoteIndexStatus = observer(function RemoteIndexStatus({
       <div className="remote-login-buttons">
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !store.isLoggedIn}
           onClick={() => void store.indexCheck()}
         >
@@ -457,7 +457,7 @@ const RemoteIndexStatus = observer(function RemoteIndexStatus({
         </button>
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !store.isLoggedIn || index?.isExisting === true}
           onClick={() => void store.indexInit()}
         >
@@ -465,7 +465,7 @@ const RemoteIndexStatus = observer(function RemoteIndexStatus({
         </button>
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !store.isLoggedIn}
           onClick={() => store.requestIndexRecreate()}
         >
@@ -473,7 +473,7 @@ const RemoteIndexStatus = observer(function RemoteIndexStatus({
         </button>
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !store.isLoggedIn || index?.isExisting !== true}
           onClick={() => void store.indexRepair()}
         >
@@ -481,7 +481,7 @@ const RemoteIndexStatus = observer(function RemoteIndexStatus({
         </button>
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !store.isLoggedIn || index?.isExisting !== true}
           onClick={() => void store.indexRebuild()}
         >
@@ -497,7 +497,7 @@ const RemoteIndexStatus = observer(function RemoteIndexStatus({
           <div className="remote-login-buttons">
             <button
               type="button"
-              className="tab-search-control-button remote-destructive-button"
+              className="control-bar-button remote-destructive-button"
               disabled={isBusy}
               onClick={() => void store.indexRecreate(true)}
             >
@@ -505,7 +505,7 @@ const RemoteIndexStatus = observer(function RemoteIndexStatus({
             </button>
             <button
               type="button"
-              className="tab-search-control-button"
+              className="control-bar-button"
               disabled={isBusy}
               onClick={() => store.cancelIndexRecreate()}
             >
@@ -557,7 +557,7 @@ const RemoteCheckHistory = observer(function RemoteCheckHistory({
       <div className="remote-login-buttons">
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={!store.isLoggedIn}
           onClick={() => void store.configCheckHistoryFetch()}
         >

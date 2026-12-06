@@ -5,6 +5,7 @@ if (typeof importScripts === 'function' && !globalThis.TabSnapshot) {
 		'background/snapshot-storage.js',
 		'background/snapshot-retention.js',
 		'background/browser-state.js',
+		'background/tab-duplicate.js',
 		'background/event-log.js',
 		'background/snapshot-capture.js',
 		'background/recovery.js',
@@ -46,6 +47,17 @@ async function loadSettings() {
 // Initialize settings
 loadSettings();
 
+// Settings read only by the popup. The background persists them on request.
+const settingKeysPopupOnly = [
+	'search_context_tab_count_side',
+	'search_view_default',
+	'recovery_event_column_count',
+	'enable_recovery_replay_realtime',
+	'duplicate_keep_policy',
+	'duplicate_pinned_protected',
+	'duplicate_match_mode'
+];
+
 // Listen for messages from popup or other parts of the extension
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 	if (message.action === 'updateSettings') {
@@ -62,21 +74,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 			isTotalTabCountShown = message.settings.enable_badge_show_total_tab_count;
 			settingsNext.enable_badge_show_total_tab_count = isTotalTabCountShown;
 		}
-		if ('search_context_tab_count_side' in message.settings) {
-			// Popup-only setting; the background just persists it.
-			settingsNext.search_context_tab_count_side = message.settings.search_context_tab_count_side;
-		}
-		if ('search_view_default' in message.settings) {
-			// Popup-only setting; the background just persists it.
-			settingsNext.search_view_default = message.settings.search_view_default;
-		}
-		if ('recovery_event_column_count' in message.settings) {
-			// Popup-only setting; the background just persists it.
-			settingsNext.recovery_event_column_count = message.settings.recovery_event_column_count;
-		}
-		if ('enable_recovery_replay_realtime' in message.settings) {
-			// Popup-only setting; the background just persists it.
-			settingsNext.enable_recovery_replay_realtime = message.settings.enable_recovery_replay_realtime;
+		// Popup-only settings; the background just persists them.
+		for (const settingKey of settingKeysPopupOnly) {
+			if (settingKey in message.settings) {
+				settingsNext[settingKey] = message.settings[settingKey];
+			}
 		}
 		chrome.storage.sync.set(settingsNext).then(async () => {
 			if (

@@ -18,6 +18,8 @@ A segmented control above the Search tab switches between four top-level panel m
 - `Selected Tabs` shows only the browser-selected (highlighted) tabs of each window. Chrome and Firefox allow selecting multiple tabs in a window (ctrl/shift+click on the tab bar); this mode exists to act on such a selection in one run, typically uploading it to remote through the right-click menu.
 - `Current Tab` shows only the currently active tab (the active tab of the window the user was in before opening the popup, with a refresh icon next to the header). Its upload button opens the shared remote upload popup prefilled with this one tab; tags — searched or created in place with the remote tag selector — and the target window are picked there. Refer to `/backend/tab_cloud.md`, Upload from the Search tab.
 
+Uploading to remote works the same way in every mode: the right-click menu items `Upload selected tab(s) to remote` and `Upload this window to remote` (available in the search result views, `All Windows`, and `Selected Tabs`) and the upload button of `Current Tab` all open that same shared upload popup, so the target window and the tags are picked there in every flow; the tabs of one upload run all get the same set of tags.
+
 All modes and views render through the shared `WindowTabView` component of `@wwf971/tab-manage-frontend-common` (window sidebar + tab table). Its appearance is a view mode: `table` renders index/title/url/group/state columns; `item` renders one `TabItem` per tab (icon, title over url, status marks), which is what every panel mode here uses. The sidebar can be hidden, which is how the flat `list` result view is rendered. In `All Windows` and `Selected Tabs` the status marks are hidden, and the view fills the remaining popup height instead of using a fixed table height.
 
 `All Windows` and `Selected Tabs` read one live windows tree (`windowsAll`), refreshed on background change notices; `Selected Tabs` reduces each window to its selected tabs. The active tab of a window counts as selected (refer to [Live browser state](./browser_state.md), Multi-tab selection), so a window without an explicit multi-selection shows its active tab. Both modes start on the window the user was in before opening the popup. Entering `Selected Tabs` and switching windows there selects every shown tab, so the usual flow — select tabs in the browser, open the popup, right-click, upload — needs no re-selection in the table; in `All Windows` a window switch drops the tab selection instead, like the snapshot window sidebar.
@@ -26,7 +28,7 @@ Mounting the tab list of a large window blocks the popup for a moment, so enteri
 
 ### Search result views
 
-The result area has two views, switched by a segmented control at the start of the button group:
+The result area has two views, switched by a segmented control at the start of the control bar (the shared `ControlBar` of `frontend-common`, also used by the snapshot list, snapshot detail and remote tabs; it scrolls horizontally with the mouse wheel and the offset is kept in `PopupStore`):
 
 - `list` shows every match in one flat list.
 - `window` shows the windows that contain matches at the left side (the shared `WindowSidebar` component, also used by the snapshot detail) and the selected window's matches at the right.
@@ -41,7 +43,7 @@ Rows support multiple selection: plain click selects one row, shift+click select
 
 The result view and the context view each keep their own selected IDs, so a background-driven refresh of one view cannot disturb the selection of the other.
 
-The control button group acts on the current selection:
+The control bar buttons act on the current selection:
 
 - Close closes every selected tab in one request.
 - Context needs exactly one selected tab and opens its context view.

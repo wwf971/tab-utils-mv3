@@ -7,9 +7,11 @@ import {
   SettingIcon
 } from '@wwf971/react-comp-misc'
 import {
+  ControlBar,
   TabContextEdge,
   TabItem,
   rowIdsSelectedAfterClick,
+  type ControlBarButton,
   type TabItemStatus
 } from '@wwf971/tab-manage-frontend-common'
 import { RemoteStore, type RemoteTabItem } from './RemoteStore'
@@ -148,7 +150,7 @@ export const RemotePanel = observer(function RemotePanel({
       }
     }))
 
-  const buttons = store.isTrashScope
+  const buttons: ControlBarButton[] = store.isTrashScope
     ? [
       {
         id: 'open',
@@ -203,7 +205,7 @@ export const RemotePanel = observer(function RemotePanel({
       {
         id: 'context',
         labelText: isContextMode ? 'Exit Context' : 'Context',
-        className: 'tab-search-control-button-context',
+        className: 'control-bar-button-context',
         isDisabled: isActionBusy || (!isContextMode && selectedCount !== 1),
         onClick: () => {
           if (isContextMode) store.exitContext()
@@ -301,7 +303,7 @@ export const RemotePanel = observer(function RemotePanel({
         {store.searchTagIdsSelected.length > 0 ? (
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={store.isBusy}
             onClick={() => void store.search()}
           >
@@ -310,22 +312,7 @@ export const RemotePanel = observer(function RemotePanel({
         ) : null}
       </div>
 
-      <div className="tab-search-control-viewport">
-        <div className="tab-search-control-track">
-          {buttons.map((button) => (
-            <button
-              type="button"
-              className={`tab-search-control-button ${'className' in button ? button.className ?? '' : ''}`}
-              title={button.labelText}
-              disabled={button.isDisabled}
-              onClick={button.onClick}
-              key={button.id}
-            >
-              {button.labelText}
-            </button>
-          ))}
-        </div>
-      </div>
+      <ControlBar data={{ buttons }} />
 
       <div className={`tab-search-message tab-search-message-${store.messageStatus}`}>
         {store.messageText || (store.isLoggedIn
@@ -350,7 +337,7 @@ export const RemotePanel = observer(function RemotePanel({
           />
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={isActionBusy || !isSelected}
             onClick={() => void store.applyRestorePick()}
           >
@@ -358,7 +345,7 @@ export const RemotePanel = observer(function RemotePanel({
           </button>
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={isActionBusy}
             onClick={() => store.setRestorePickOpen(false)}
           >
@@ -455,7 +442,7 @@ export const RemotePanel = observer(function RemotePanel({
         <div className="remote-search-more">
           <button
             type="button"
-            className="tab-search-control-button"
+            className="control-bar-button"
             disabled={store.searchAction !== null}
             onClick={() => void store.searchLoadMore()}
           >

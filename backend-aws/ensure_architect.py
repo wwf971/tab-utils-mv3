@@ -780,6 +780,12 @@ def architecture_delete(config, name_prefix):
 	for short_name in [*TABLE_SPECS, *LEGACY_TABLE_NAMES]:
 		full_name = table_full_name(table_name_prefix, short_name)
 		try:
+			# the tables carry deletion protection; the typed confirmation
+			# above is the decision to remove them, so it is lifted here
+			description = client.describe_table(TableName=full_name)["Table"]
+			if description.get("DeletionProtectionEnabled"):
+				client.update_table(TableName=full_name, DeletionProtectionEnabled=False)
+				print(f"table deletion protection disabled: {full_name}")
 			client.delete_table(TableName=full_name)
 			print(f"table deleted: {full_name}")
 		except client.exceptions.ResourceNotFoundException:

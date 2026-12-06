@@ -73,7 +73,7 @@ This separation shares event capture without making live state follow the recove
 
 When a reducer cannot locate an affected object, receives an impossible index, or finds another broken invariant, it keeps known data and requests a full refresh. It does not guess an unrelated tab or window identity.
 
-Windows that are intentionally excluded from the state, such as non-normal windows or private windows while private capture is off, still emit browser events for their tabs. The tracker remembers the excluded window IDs and drops these changes without a refresh. Treating them as inconsistencies caused a continuous rescan loop (refer to [Firefox freeze and crash notes](./issue_firefox_crash.md)).
+Windows that are intentionally excluded from the state, such as non-normal windows or private windows while private capture is off, still emit browser events for their tabs. The tracker remembers the excluded window IDs and drops these changes without a refresh. Treating them as inconsistencies caused a continuous rescan loop (refer to [Firefox freeze and crash notes](./update-20260729-tab-utils-firefox-crash.md)).
 
 ### Refresh and reconciliation
 

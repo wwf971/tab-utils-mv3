@@ -61,7 +61,7 @@ export const CurrentTabPanel = observer(function CurrentTabPanel({
       <div className="current-tab-actions">
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={tab === null || !remote.isLoggedIn || remote.uploadPanel !== null}
           onClick={() => store.openRemoteUploadForCurrentTab()}
         >

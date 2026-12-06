@@ -56,6 +56,17 @@ For result selection, the nearby-tabs context view, and the bring-tabs operation
 
 For the common window, tab, and group format, refer to `./browser_state_data.md`.
 
+### Duplicate tabs
+
+```text
+live browser state
+  -> key rules map each tab URL to a comparison key
+  -> tabs with the same key form a duplicate group, one tab kept
+  -> the Duplicates tab shows every group and closes extra tabs
+```
+
+Key rules are data (a URL pattern and a key template), not code, because Manifest V3 forbids running user-written JavaScript. Built-in rules can be edited or deleted and always restored. For rules, the kept tab, the actions and their safety, refer to [Duplicate tabs](./tab_duplicate.md).
+
 ### Recovery
 
 A snapshot is a complete checkpoint of windows and tabs. Events record later changes. Recovery can either restore one selected snapshot directly, or replay events after the newest snapshot and restore the calculated state after user confirmation.
@@ -64,7 +75,7 @@ For snapshot formats and event storage, refer to `./snapshot.md`.
 
 For recovery modes, replay rules, tab ordering, restoration batching, and Firefox details, refer to `./snapshot_recover.md`.
 
-For the Firefox freeze investigation and the designs that keep background load bounded, refer to [Firefox freeze and crash notes](./issue_firefox_crash.md).
+For the Firefox freeze investigation and the designs that keep background load bounded, refer to [Firefox freeze and crash notes](./update-20260729-tab-utils-firefox-crash.md).
 
 ### Firefox Deployment
 

@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode
-} from 'react'
+import { useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
 import {
   FileIcon,
@@ -12,6 +7,7 @@ import {
   SpinningCircle
 } from '@wwf971/react-comp-misc'
 import {
+  ControlBar,
   TabItem,
   WindowTabView,
   type SnapshotWindowData,
@@ -23,6 +19,7 @@ import { type TabSearchItem } from './TabSearchCore'
 import { TabBringPanel } from './TabBringPanel'
 import { CurrentTabPanel } from './CurrentTabPanel'
 import { RemoteUploadPanel } from './remote/RemoteUploadPanel'
+import { useResultsHeightFit } from './popupHeightFit'
 import {
   getSearchFieldText,
   handleSearchFieldKeyDown,
@@ -57,41 +54,6 @@ interface TabMenuTab {
   windowSourceId: number
   isActive: boolean
   isWindowFocused: boolean
-}
-
-// The 'All Windows' and 'Selected Tabs' modes fill the fixed popup height
-// (refer to /doc/popup_size.md): first fill down to the popup bottom, then
-// shave off exactly the overflow the scrolling ancestor still reports. The
-// same approach as the Restore tab, measured when the mode is entered.
-function useResultsHeightFit(
-  resultsRef: React.RefObject<HTMLDivElement>,
-  isEnabled: boolean
-) {
-  const [heightPx, setHeightPx] = useState<number | null>(null)
-  const isOverflowCheckedRef = useRef(false)
-  useEffect(() => {
-    if (!isEnabled) {
-      setHeightPx(null)
-      isOverflowCheckedRef.current = false
-      return
-    }
-    const resultsEl = resultsRef.current
-    if (!resultsEl) return
-    const scrollerEl = resultsEl.closest('.popup-config-panel') as HTMLElement | null
-    if (heightPx === null) {
-      if (scrollerEl) scrollerEl.scrollTop = 0
-      const top = resultsEl.getBoundingClientRect().top
-      setHeightPx(Math.max(200, Math.floor(document.documentElement.clientHeight - top)))
-      return
-    }
-    if (isOverflowCheckedRef.current || !scrollerEl) return
-    isOverflowCheckedRef.current = true
-    const overflow = scrollerEl.scrollHeight - scrollerEl.clientHeight
-    if (overflow > 0) {
-      setHeightPx((heightCurrent) => Math.max(200, (heightCurrent ?? 260) - overflow))
-    }
-  }, [isEnabled, heightPx, resultsRef])
-  return heightPx
 }
 
 // Height of the FolderView status bar inside WindowTabView (refer to
@@ -308,8 +270,57 @@ export const SearchPanel = observer(function SearchPanel({
       />
 
       {!isWindowsMode && !isCurrentMode ? (
-      <SearchControlButtonGroup
-        store={store}
+      <ControlBar
+        data={{
+          offsetLeft: store.getButtonOffsetLeft('tab-search'),
+          buttons: [
+            {
+              id: 'close',
+              labelText: 'Close',
+              isDisabled: isActionBusy || !isTabSelected,
+              onClick: () => store.runTabSearchAction('close')
+            },
+            {
+              id: 'context',
+              labelText: isContextMode ? 'Exit Context' : 'Context',
+              className: 'control-bar-button-context',
+              isDisabled: isActionBusy || (!isContextMode && tabSelectedCount !== 1),
+              onClick: () => {
+                if (isContextMode) search.exitContextAll()
+                else void store.enterTabSearchContext(search.selectedIds[0])
+              }
+            },
+            {
+              id: 'move-left',
+              labelText: 'Move Left',
+              isDisabled: isRelativeActionDisabled,
+              onClick: () => store.runTabSearchAction('moveLeft')
+            },
+            {
+              id: 'move-right',
+              labelText: 'Move Right',
+              isDisabled: isRelativeActionDisabled,
+              onClick: () => store.runTabSearchAction('moveRight')
+            },
+            {
+              id: 'duplicate-left',
+              labelText: 'Duplicate Left',
+              isDisabled: isRelativeActionDisabled,
+              onClick: () => store.runTabSearchAction('duplicateLeft')
+            },
+            {
+              id: 'duplicate-right',
+              labelText: 'Duplicate Right',
+              isDisabled: isRelativeActionDisabled,
+              onClick: () => store.runTabSearchAction('duplicateRight')
+            }
+          ]
+        }}
+        onEvent={(eventType, eventData) => {
+          if (eventType === 'buttonOffsetChange') {
+            store.setSearchButtonOffsetLeft(Number(eventData.offsetLeft))
+          }
+        }}
         compLead={(
           <SegmentedControl
             data={{
@@ -330,48 +341,6 @@ export const SearchPanel = observer(function SearchPanel({
             }}
           />
         )}
-        buttons={[
-          {
-            id: 'close',
-            labelText: 'Close',
-            isDisabled: isActionBusy || !isTabSelected,
-            onClick: () => store.runTabSearchAction('close')
-          },
-          {
-            id: 'context',
-            labelText: isContextMode ? 'Exit Context' : 'Context',
-            className: 'tab-search-control-button-context',
-            isDisabled: isActionBusy || (!isContextMode && tabSelectedCount !== 1),
-            onClick: () => {
-              if (isContextMode) search.exitContextAll()
-              else void store.enterTabSearchContext(search.selectedIds[0])
-            }
-          },
-          {
-            id: 'move-left',
-            labelText: 'Move Left',
-            isDisabled: isRelativeActionDisabled,
-            onClick: () => store.runTabSearchAction('moveLeft')
-          },
-          {
-            id: 'move-right',
-            labelText: 'Move Right',
-            isDisabled: isRelativeActionDisabled,
-            onClick: () => store.runTabSearchAction('moveRight')
-          },
-          {
-            id: 'duplicate-left',
-            labelText: 'Duplicate Left',
-            isDisabled: isRelativeActionDisabled,
-            onClick: () => store.runTabSearchAction('duplicateLeft')
-          },
-          {
-            id: 'duplicate-right',
-            labelText: 'Duplicate Right',
-            isDisabled: isRelativeActionDisabled,
-            onClick: () => store.runTabSearchAction('duplicateRight')
-          }
-        ]}
       />
       ) : null}
 
@@ -852,73 +821,5 @@ export function SearchTabCell({
         }
       }}
     />
-  )
-}
-
-function SearchControlButtonGroup({
-  store,
-  compLead,
-  buttons
-}: {
-  store: PopupStore
-  // Extra control rendered at the start of the track, e.g. the view switcher.
-  compLead?: ReactNode
-  buttons: Array<{
-    id: string
-    labelText: string
-    isDisabled: boolean
-    onClick: () => void
-    className?: string
-  }>
-}) {
-  const viewportRef = useRef<HTMLDivElement>(null)
-  const offsetLeft = store.getButtonOffsetLeft('tab-search')
-  const offsetLeftRef = useRef(offsetLeft)
-  offsetLeftRef.current = offsetLeft
-
-  useEffect(() => {
-    if (viewportRef.current) viewportRef.current.scrollLeft = offsetLeft
-  }, [offsetLeft])
-
-  useEffect(() => {
-    const viewport = viewportRef.current
-    if (!viewport) return undefined
-
-    const handleWheel = (event: WheelEvent) => {
-      const offsetMax = Math.max(0, viewport.scrollWidth - viewport.clientWidth)
-      if (offsetMax === 0) return
-      event.preventDefault()
-      event.stopPropagation()
-      store.setSearchButtonOffsetLeft(Math.max(
-        0,
-        Math.min(offsetMax, offsetLeftRef.current + event.deltaX + event.deltaY)
-      ))
-    }
-
-    viewport.addEventListener('wheel', handleWheel, { passive: false })
-    return () => viewport.removeEventListener('wheel', handleWheel)
-  }, [store])
-
-  return (
-    <div
-      className="tab-search-control-viewport"
-      ref={viewportRef}
-    >
-      <div className="tab-search-control-track">
-        {compLead}
-        {buttons.map((button) => (
-          <button
-            type="button"
-            className={`tab-search-control-button ${button.className ?? ''}`}
-            title={button.labelText}
-            disabled={button.isDisabled}
-            onClick={button.onClick}
-            key={button.id}
-          >
-            {button.labelText}
-          </button>
-        ))}
-      </div>
-    </div>
   )
 }

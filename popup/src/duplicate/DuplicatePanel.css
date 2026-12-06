@@ -1,0 +1,124 @@
+/* Duplicates tab. The panel frame, control bar, message line and result area
+   reuse the Search tab classes (tab-search-panel, tab-search-message,
+   tab-search-results); only what is the tab's own is styled here. */
+
+.duplicate-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 24px;
+  border: 1px dashed #dbe0e7;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.duplicate-empty-title {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Key rule table: a FolderView with its header, tight rows */
+.duplicate-rule-list {
+  width: 100%;
+  min-width: 0;
+}
+
+.duplicate-rule-list .folder-view-container,
+.duplicate-rule-list .folder-header,
+.duplicate-rule-list .folder-body {
+  font-size: 11px;
+}
+
+.duplicate-rule-list .folder-header-cell,
+.duplicate-rule-list .folder-body-cell {
+  min-height: 22px;
+  padding: 0 4px;
+}
+
+.duplicate-rule-list .folder-body-row {
+  min-height: 22px;
+}
+
+.duplicate-rule-list .folder-body-cell-content-custom {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.duplicate-rule-row-off .duplicate-rule-text {
+  color: #94a3b8;
+}
+
+.duplicate-rule-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.duplicate-rule-check-locked {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.duplicate-rule-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.duplicate-rule-text {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: #1f2937;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 16px;
+}
+
+.duplicate-rule-text-muted {
+  color: #94a3b8;
+}
+
+.duplicate-rule-mark {
+  flex: 0 0 auto;
+  padding: 0 3px;
+  border: 1px solid #dbe0e7;
+  border-radius: 2px;
+  color: #64748b;
+  background: #f8fafc;
+  font-size: 10px;
+  line-height: 13px;
+}
+
+/* Mode row of the Duplicates tab: the panel modes left, what counts as the
+   same (match mode) right */
+.duplicate-mode-control {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.duplicate-match-mode {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.duplicate-match-mode-label {
+  color: #64748b;
+  font-size: 11px;
+}

@@ -213,7 +213,7 @@ export const TabBringPanel = observer(function TabBringPanel({
       <div className="tab-bring-actions">
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy || !bring.isApplyReady}
           onClick={() => void store.applyTabBring()}
         >
@@ -221,7 +221,7 @@ export const TabBringPanel = observer(function TabBringPanel({
         </button>
         <button
           type="button"
-          className="tab-search-control-button"
+          className="control-bar-button"
           disabled={isBusy}
           onClick={() => store.closeTabBring()}
         >
