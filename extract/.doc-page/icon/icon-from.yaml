@@ -1,0 +1,9 @@
+# These files come from the icon factory (@icon-factory/README.md) and are written by it: a change
+# of the icon is made there, then given out again (icon_factory.py distribute).
+icon: tab-utils
+version: v01_20260826_1543+09
+set: web
+hashByFile:
+  favicon.svg: 3cf507df555ae7cd
+  favicon.ico: 3906d446df3fd383
+  apple-touch-icon.png: c07f9b10bf9c63c9

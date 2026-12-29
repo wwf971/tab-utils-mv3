@@ -1,0 +1,13 @@
+# The doc page of the package "tab-utils-extract": it lets the package be read and launched (launch-dev
+# tab-utils-extract serves it with the packages it names), beside being imported by the doc page of
+# Tab Utils. Served alone it is edited like any doc page. Its components are read from comp-mdx/ at its top.
+# design: @react-doc/main/doc_page_impl_package.md#a-package-as-a-doc-page
+docEntry:
+  title: "tab-utils-extract: page extraction of Tab Utils"
+  titleShort: tab-utils-extract
+  homeDoc: ~tab-utils-extract/doc/README.md
+source:
+  file: ./source.yaml
+sidePanelById:
+  main:
+    file: ./side-panel.yaml

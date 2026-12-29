@@ -1,0 +1,13 @@
+{
+  "name": "tab-utils-extract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Page extraction of Tab Utils: a react-doc package (doc-package.yaml is its config) and the code that reads a kept page (core/). This file marks its .js modules as ES modules for node and names what its tests need.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs comp-mdx/*/*.test.js"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15"
+  }
+}

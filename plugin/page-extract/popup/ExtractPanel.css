@@ -1,0 +1,60 @@
+/* The part of the plugin Page Extract in the tab Extract of the popup. Buttons and message lines are the popup's
+   shared ones (control-bar-button, tab-search-message-*): only what is the tab's own is here. */
+
+.extract-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  /* the whole width of the tab: a panel as wide as its words would end where they end */
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--tu-text);
+}
+
+.extract-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--tu-control-height);
+}
+
+.extract-label {
+  flex: 0 0 76px;
+  color: var(--tu-text-soft);
+}
+
+.extract-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 34px;
+}
+
+.extract-empty {
+  color: var(--tu-text-soft);
+  line-height: 34px;
+}
+
+/* why the page is not extracted is read whole */
+.extract-message {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.extract-section-title {
+  margin-top: 5px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tu-line);
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.extract-note {
+  min-width: 0;
+  color: var(--tu-text-soft);
+  font-size: 11.5px;
+  line-height: 16px;
+}

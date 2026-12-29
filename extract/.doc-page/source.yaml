@@ -1,0 +1,18 @@
+# The documents of the package are in doc/. The root is the package folder, so that .doc-page/asset is
+# named by it; comp-mdx/ of a package is never collected. What else is in the folder is no document of
+# the package: the code that reads pages (core/), its tests, the scripts making pages, what they generate.
+rules:
+  - action: addFolder
+    alias: tab-utils-extract
+    path: ..
+    collect: recursive
+    exclude:
+      - core/
+      - test/
+      - script-page/
+      - generated/
+      - node_modules/
+      - "*.yaml"
+      - "*.json"
+      - .gitignore
+      - .DS_Store

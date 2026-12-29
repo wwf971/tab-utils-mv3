@@ -1,0 +1,5 @@
+name: Workbench of this machine
+type: tab-utils-extract.workbench
+description: the captures, targets, recipes and extracts of the backend service
+  subsystem of this machine (launch-dev tab-utils-extract-local)
+metadata: {}

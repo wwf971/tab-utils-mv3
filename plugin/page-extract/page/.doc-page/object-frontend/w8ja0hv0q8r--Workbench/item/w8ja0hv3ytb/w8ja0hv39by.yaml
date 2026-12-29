@@ -1,0 +1,6 @@
+name: Workbench
+type: tab-utils-extract.workbench
+description: "the workbench of page extraction, as the extension Tab Utils shows
+  it: the captures, targets, recipes and extracts of the tab cloud the extension
+  is signed in to"
+metadata: {}

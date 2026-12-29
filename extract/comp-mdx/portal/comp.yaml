@@ -1,0 +1,8 @@
+# The portal of the package tab-utils-extract (../../doc/README.md; @react-doc/main/doc_page_impl_portal.md):
+# a component rendered by the host of a portal in the placement portal, in the whole window, never written
+# as a block. The type tab-utils-extract.workbench declares it (../../type.yaml: portalList).
+compList:
+  # captures turned into their content: recipes tried, tuned, proven; extracts kept; an assistant
+  - tagName: TabUtilsExtractPortal
+    entry: ./portal-comp.js
+    export: TabUtilsExtractPortalDefine

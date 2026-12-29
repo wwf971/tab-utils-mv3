@@ -1,0 +1,22 @@
+# The service backends of this doc page, and the services it relies on
+# (@react-doc/main/doc_page_impl_service_dashboard.md#service-backends-of-a-page).
+#
+# desk: the backend service subsystem run on this machine with the template tab-utils registered in it, in
+# memory, beside the llm service and the conversation service (launch-dev tab-utils-extract-local:
+# local_serve.py --seed --assistant of ../../backend_aws: a capture of a made-up chat, a target, a draft
+# recipe). It asks for no account, so the backend names no auth provider. A page placed in a cloud names
+# the subsystem of its backend the same way (../package/script-page/tab-utils-page.mjs writes that file).
+backendList:
+  - id: desk
+    type: remote-service.subsystem
+    label: This machine
+    config: { url: "http://127.0.0.1:45266" }
+requireList:
+  - template: tab-utils
+    backend: desk
+    isRequired: true
+    note: the captures, targets, recipes and extracts of the portal Page Extract (the one cloud of the account)
+  - template: conversation
+    backend: desk
+    isRequired: false
+    note: the assistant of the workbench asks a model through it and keeps its conversations there; without it the assistant asks from the page, with a key of the person's own

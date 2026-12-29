@@ -1,0 +1,21 @@
+# The types of the package "tab-utils-extract" (@react-doc/main/doc_page_impl_type.md).
+#
+# tab-utils-extract.workbench: where the captures of an account are turned into their content. The
+# object keeps nothing: captures, targets, recipes and extracts are kept at the tab cloud the doc page
+# relies on (.doc-page/service.yaml: a backend, and the service template "tab-utils"), for the account
+# that opens the page.
+typeList:
+  - id: tab-utils-extract.workbench
+    label: Page Extract
+    description: "the content of captured pages found by recipes: targets (kinds of pages), their recipes (draft or proven), what a recipe finds on a capture, the extracts kept"
+    icon: scissors
+    partitionList:
+      - { id: main, label: Main, isDefault: true }
+    # the object in the whole window (@react-doc/main/doc_page_impl_portal.md)
+    portalList:
+      - id: extract
+        label: Page Extract
+        description: "captures turned into their content: a recipe of a target tried on a capture, what it found and missed, the recipe tuned and proven, the extract kept and written as Markdown or MDX; with an assistant"
+        color: "#0f766e"
+        comp: TabUtilsExtractPortal
+        deviceList: [browser, desktop]

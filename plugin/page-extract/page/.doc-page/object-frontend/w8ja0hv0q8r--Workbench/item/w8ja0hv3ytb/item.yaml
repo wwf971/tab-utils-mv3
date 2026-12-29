@@ -1,0 +1,25 @@
+itemId: w8ja0hv3ytb
+name: ""
+lang: yaml
+contentType: text/yaml
+fileExt: yaml
+owner:
+  ref: frontend:w8ja0hv0q8r
+  role: entry
+versionIdHead: w8ja0hv39by
+isDeleted: false
+isLocked: false
+timeCreated: 20261228_21285056+09
+versionList:
+  - versionId: w8ja0hv39by
+    versionIdPrevList: []
+    time: 20261228_21285056+09
+    note: the entry of the frontend object Workbench
+    size: 244
+    hash: 3577f7af20dc9cb7f26c6d53cbfdd1f69cc05c7a
+    isLocked: false
+    dependencyList: []
+eventList:
+  - eventType: create
+    time: 20261228_21285056+09
+    versionId: w8ja0hv39by

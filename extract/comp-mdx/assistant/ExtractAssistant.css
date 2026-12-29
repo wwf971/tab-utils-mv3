@@ -1,0 +1,22 @@
+/* The assistant of the workbench (ExtractAssistant.jsx). The panel, its box and its bar are
+   ai-utils'; here: how they stand in the workbench (Material UI in the look of the page, whose
+   variables ai-utils draws with already). */
+
+/* beside the place shown: as tall as the row, its own inside scrolling */
+.ai-assistant-side.tab-utils-extract-assistant {
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.tab-utils-extract-assistant .ai-chat-panel-head {
+	padding-left: 12px;
+}
+
+/* its button in the bar: an icon and its word, as high as the other controls of the bar */
+.tab-utils-extract-assistant-toggle.MuiToggleButton-root {
+	gap: 6px;
+	padding: 2px 10px;
+	text-transform: none;
+	font-size: 13px;
+	line-height: 1.6;
+}

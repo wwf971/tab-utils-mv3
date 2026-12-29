@@ -1,0 +1,13 @@
+{
+  "name": "tab-utils-plugin-page-extract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Page Extract plugin of Tab Utils: the content of a page (a chat as Markdown or MDX) found by recipes, with an assistant. Its page is the workbench of /extract, built with react-doc.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}

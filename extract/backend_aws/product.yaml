@@ -1,0 +1,56 @@
+# The product Page Extract of a remote backend of react-doc: the workbench of page extraction of the browser
+# extension Tab Utils, said by this folder (its page: doc/README.md; what it keeps: the tab cloud,
+# ../../backend_aws/). Made by product_make.py of the deployment service
+# (@aws_oa/_doc_page_deploy/product_make.py), handed this file:
+# python3 product_make.py push|make|upgrade|remove|prune --spec {this file}
+# (launch-dev product tab-utils-extract <command>). What is of one deployment (the operator account) is
+# beside it in product.0.yaml, which git ignores.
+#
+# A product of its own beside the product Tab Utils (the console): a product shows one portal, and this one
+# is the portal Page Extract. The page names ONE address of a backend: the backend service subsystem of the
+# deployment, with the templates it relies on (tab-utils; conversation, not required). What no script makes
+# (the deployment's own files): the role product-tab-utils, the same role the console's product asks, so who
+# may hold a tab cloud may work on its captures here. The product has a way in to sign in alone.
+
+# the folder of the app, from the folder of this file: what {app} and every folder said below are of
+appDir: ..
+
+# the doc page: made by the script of the package, pushed as a version of the doc page Page Extract
+page:
+  name: Tab Utils Page Extract
+  alias: tab-utils-extract
+  note: the workbench of page extraction of the browser extension Tab Utils (the package tab-utils-extract); pushed by react-doc remote push
+  script: script-page/product-page.mjs
+  # the icon of the tab: the one of Tab Utils, given out by the icon factory (@icon-factory/README.md)
+  icon: .doc-page/icon
+
+# the packages the builder and the page script find by their names, beyond react-doc's package/ folder
+packageByName:
+  tab-utils-extract: .
+  remote-service: "{react_doc}/backend_remote/service"
+
+workspace:
+  name: Tab Utils Page Extract workspace
+  note: the doc page Page Extract, as the template and the product are made of it
+template:
+  name: Tab Utils Page Extract
+  says: "The pages the extension Tab Utils captured for your account, turned into their content: a chat as Markdown or MDX, found by recipes."
+  # the page keeps nothing of its own: every account that opens it works on its own cloud at the backend
+  # service subsystem
+  use: { audience: account, instanceCountMax: 1 }
+deployment:
+  name: Tab Utils Page Extract
+  note: the part of the product Page Extract
+
+# the portal the product shows and opens: of the object Workbench, whose id page-id.yaml keeps
+portal:
+  name: extract
+  objectFrom: { file: backend_aws/page-id.yaml, key: productPage.workbenchObjectId }
+
+product:
+  name: Tab Utils Page Extract
+  says: "The pages the extension Tab Utils captured for you, turned into their content: a chat as Markdown or MDX."
+  role: product-tab-utils
+  # no sign-up policy: the only way in signs in
+  gateList:
+    - { key: signin, title: Page Extract, says: "The pages the extension Tab Utils captured for you, turned into their content.", intent: signIn, isDefault: true }

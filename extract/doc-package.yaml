@@ -1,0 +1,19 @@
+# The config of the package "tab-utils-extract" (@react-doc/main/doc_page_impl_package.md). Its name and
+# place are fixed: doc-package.yaml at the root of the package. Every key is required.
+# Page extraction of Tab Utils (doc/README.md): the content found on a page that was captured (a chat
+# as its messages), by recipes kept under extract tasks, tried and tuned in a workbench drawn in the whole
+# window, with an assistant that reads the page in parts and writes recipes. What it keeps is the tab
+# cloud's (the service template "tab-utils": ../backend_aws/backend/tab_cloud_extract.py), asked through
+# the backend service subsystem a doc page names; nothing here says where it runs.
+name: tab-utils-extract
+description: "Page extraction of Tab Utils: the content of a captured page (a chat as its messages) found by recipes kept under extract tasks; a workbench to try a recipe on a capture, see what it found and missed, tune it, prove it, and keep what it found; an assistant that reads the page in parts and writes recipes"
+# the packages this one needs, by name:
+#   aws-utils       the auth kind the account of a page signs in with (react-doc's package/ folder)
+#   ai-utils        the assistant: its panel, its conversations, how a model is asked (react-doc's package/ folder)
+#   remote-service  the service backend type a doc page names the backend service subsystem by (react-doc's
+#                   backend_remote/ folder: a page gives a folder of packages holding it, --package-dir;
+#                   script-page/package-link.mjs makes one of links)
+packageDependList:
+  - { name: aws-utils }
+  - { name: ai-utils }
+  - { name: remote-service }
