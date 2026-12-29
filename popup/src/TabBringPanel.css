@@ -6,68 +6,45 @@
   align-items: center;
   justify-content: center;
   padding: 8px;
-  background: rgba(17, 24, 39, 0.35);
+  background: var(--tu-backdrop);
 }
 
 .tab-bring-panel {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   width: 100%;
   max-width: 560px;
   min-width: 0;
-  padding: 4px;
-  border: 1px solid #94a3b8;
-  border-radius: 1px;
-  background: #f8fafc;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius-large);
+  background: var(--tu-surface-soft);
 }
 
 .tab-bring-title {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
-  color: #334155;
-  font-size: 11px;
-  line-height: 16px;
-}
-
-.tab-bring-placement-button {
-  min-height: 20px;
-  padding: 1px 6px;
-  border: 1px solid #cbd5e1;
-  border-radius: 1px;
-  color: #334155;
-  background: #ffffff;
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.tab-bring-placement-button:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.tab-bring-placement-button-active {
-  border-color: #1a73e8;
-  color: #1a73e8;
-  background: #e8f0fe;
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 18px;
 }
 
 .tab-bring-target-title {
   min-width: 0;
   overflow: hidden;
-  color: #1f2937;
+  color: var(--tu-text);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tab-bring-target-title-empty {
-  color: #94a3b8;
+  color: var(--tu-text-faint);
   font-weight: 400;
 }
 
@@ -75,18 +52,18 @@
 .tab-bring-option-current {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
   padding: 2px 3px;
-  color: #334155;
-  font-size: 11px;
+  color: var(--tu-text);
+  font-size: 12px;
   line-height: 16px;
   cursor: pointer;
   user-select: none;
 }
 
 .tab-bring-option-current:hover {
-  background: #eef2f7;
+  background: var(--tu-row-hover);
 }
 
 .tab-bring-option-current-disabled {
@@ -101,15 +78,15 @@
 .tab-bring-option-current-title {
   min-width: 0;
   overflow: hidden;
-  color: #1f2937;
+  color: var(--tu-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* Picking the current tab as the target forbids searching */
 .tab-bring-search-forbidden {
-  color: #94a3b8;
-  background: #f1f5f9;
+  color: var(--tu-text-faint);
+  background: var(--tu-row-hover);
 }
 
 .tab-bring-results-forbidden {
@@ -125,10 +102,10 @@
   width: 13px;
   height: 13px;
   margin: 0 auto;
-  border: 1px solid #94a3b8;
-  border-radius: 1px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius-small);
   color: #ffffff;
-  background: #ffffff;
+  background: var(--tu-surface);
 }
 
 .tab-bring-check svg {
@@ -137,13 +114,19 @@
 }
 
 .tab-bring-check-checked {
-  border-color: #1a73e8;
-  background: #1a73e8;
+  border-color: var(--tu-accent);
+  background: var(--tu-accent);
 }
 
 .tab-bring-check-disabled {
-  border-color: #d7dde4;
-  background: #eef1f4;
+  border-color: var(--tu-line-strong);
+  background: var(--tu-surface-sunk);
+}
+
+/* in the row of the current tab it stands first, not in the middle */
+.tab-bring-option-current .tab-bring-check {
+  flex: none;
+  margin: 0;
 }
 
 /* The check column cell must center its content vertically next to the tab row */
@@ -155,11 +138,12 @@
 
 /* Tabs on the fixed side of the operation cannot be picked; they are greyed */
 .tab-bring-results .folder-body-row.tab-bring-row-unpickable .tab-item {
-  background: #f1f5f9;
+  background: var(--tu-row-hover);
   opacity: 0.5;
 }
 
 .tab-bring-actions {
   display: flex;
-  gap: 3px;
+  justify-content: flex-end;
+  gap: 6px;
 }

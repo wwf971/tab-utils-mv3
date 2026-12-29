@@ -71,6 +71,42 @@
     return snapshot
   }
 
+  // a snapshot brought into this browser from elsewhere (a copy kept in the cloud): written and
+  // listed as one taken here, pinned so the cleaning keeps it until it is unpinned. one listed
+  // already (the same snapshotId) is left as it is
+  api.importSnapshotNow = async (snapshot) => {
+    if (!snapshot || typeof snapshot.snapshotId !== 'string' || !Array.isArray(snapshot.windows)) {
+      throw new Error('This is not a snapshot of Tab Utils (no snapshotId, no windows)')
+    }
+    const catalog = await api.getSnapshotCatalog()
+    if (catalog.snapshotItems.some((item) => item.snapshotId === snapshot.snapshotId)) {
+      return { isNew: false, snapshotId: snapshot.snapshotId }
+    }
+    const storageKey = api.getSnapshotStorageKey(snapshot.snapshotId)
+    const metadata = snapshot.metadata ?? {}
+    const sizeByte = metadata.snapshotSizeByte ?? api.encodeSizeByte(snapshot)
+    await chrome.storage.local.set({ [storageKey]: snapshot })
+    const tabCountTotal = metadata.tabCountTotal ?? snapshot.windows.reduce((sum, window) => sum + (window.tabs?.length ?? 0), 0)
+    catalog.snapshotItems.push({
+      snapshotId: snapshot.snapshotId,
+      storageKey,
+      browserRunId: snapshot.browserRunId ?? '',
+      snapshotGenerateAtMs: snapshot.snapshotGenerateAtMs ?? 0,
+      snapshotGenerateAtText: snapshot.snapshotGenerateAtText ?? snapshot.snapshotId,
+      windowCountTotal: metadata.windowCountTotal ?? snapshot.windows.length,
+      tabCountTotal,
+      snapshotSizeByte: sizeByte,
+      isPinned: true
+    })
+    // the newest first, as the catalog is kept
+    catalog.snapshotItems.sort((one, other) => (other.snapshotGenerateAtMs ?? 0) - (one.snapshotGenerateAtMs ?? 0))
+    await api.setSnapshotCatalog(catalog)
+    await api.refreshStorageUsage()
+    return { isNew: true, snapshotId: snapshot.snapshotId }
+  }
+
+  api.importSnapshot = (snapshot) => api.enqueueStorageTask(() => api.importSnapshotNow(snapshot))
+
   api.createSnapshot = () => api.enqueueStorageTask(async () => {
     try {
       return await api.createSnapshotNow()

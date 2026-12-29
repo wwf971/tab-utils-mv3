@@ -2,7 +2,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   width: 100%;
   min-width: 0;
   padding: 0;
@@ -13,69 +13,52 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  height: 27px;
-  max-height: 27px;
-  padding: 3px 6px;
-  border: 1px solid #cbd5e1;
-  border-radius: 1px;
-  color: #1f2937;
-  background: #ffffff;
+  height: 30px;
+  max-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  color: var(--tu-text);
+  background: var(--tu-surface);
   font: inherit;
-  font-size: 12px;
-  line-height: 19px;
+  font-size: 12.5px;
+  line-height: 18px;
   outline: none;
   white-space: nowrap;
   overflow: hidden;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .tab-search-field:focus {
-  border-color: #60a5fa;
+  border-color: var(--tu-accent);
+  box-shadow: var(--tu-focus-ring);
 }
 
 /* Absolute so the caret sits at the start, not after the placeholder text */
 .tab-search-field-empty:before {
   content: attr(data-placeholder);
   position: absolute;
-  top: 3px;
-  right: 6px;
-  left: 6px;
+  top: 5px;
+  right: 9px;
+  left: 9px;
   overflow: hidden;
-  color: #9aa0a6;
+  color: var(--tu-text-faint);
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* same metrics as .control-bar-button (frontend-common ControlBar.css) */
+/* a .control-bar-button under the list: at its start, as wide as its words */
 .tab-search-load-more {
   align-self: flex-start;
-  min-height: 24px;
-  padding: 2px 8px;
-  border: 1px solid #cbd5e1;
-  border-radius: 2px;
-  color: #334155;
-  background: #ffffff;
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.tab-search-load-more:hover {
-  background: #f1f5f9;
-}
-
-.tab-search-load-more:disabled {
-  cursor: default;
-  opacity: 0.45;
 }
 
 .tab-search-message {
   min-height: 18px;
   padding: 1px 2px;
   overflow: hidden;
-  color: #64748b;
-  font-size: 11px;
+  color: var(--tu-text-soft);
+  font-size: 11.5px;
   line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -83,15 +66,15 @@
 }
 
 .tab-search-message-loading {
-  color: #1d4ed8;
+  color: var(--tu-accent-strong);
 }
 
 .tab-search-message-success {
-  color: #166534;
+  color: var(--tu-ok);
 }
 
 .tab-search-message-error {
-  color: #a33a2b;
+  color: var(--tu-danger);
 }
 
 .tab-search-results {
@@ -180,7 +163,7 @@
 
 .tab-search-results .tab-item {
   border-radius: 0;
-  background: #ffffff;
+  background: var(--tu-surface);
 }
 
 .tab-search-results .folder-body-row + .folder-body-row .tab-item {
@@ -188,18 +171,17 @@
 }
 
 .tab-search-results .folder-body-row:not(.selected):hover .tab-item {
-  background: #f8fafc;
+  background: var(--tu-surface-soft);
 }
 
+/* a row chosen: the whole row tinted, no bar at its edge */
 .tab-search-results .folder-body-row.selected .tab-item {
-  background: #e8f0fe;
-  box-shadow: inset 2px 0 0 #1a73e8;
+  background: var(--tu-row-selected);
 }
 
 /* Center tab of the context view */
 .tab-search-results .folder-body-row.tab-context-center .tab-item {
-  background: #e8f0fe;
-  box-shadow: inset 2px 0 0 #1a73e8;
+  background: var(--tu-row-selected);
 }
 
 /* Edge row styles are shared; refer to TabContextEdge in

@@ -1,0 +1,217 @@
+/* The Bookmarks tab: a bar of what goes from side to side, a message line, then the two sides
+   (this browser, the cloud) side by side, each a head, its tools and a tree that scrolls in it.
+   The panel fills the height the tab gives it (the popup, or the whole window of the page). */
+
+.bookmark-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  /* until measured (popupHeightFit.ts): what is left under the head of the popup */
+  height: calc(var(--popup-height, 580px) - 140px);
+  min-height: 0;
+}
+
+.bookmark-message {
+  color: var(--tu-text-soft);
+  font-size: 11.5px;
+  line-height: 16px;
+  min-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookmark-sides {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+}
+
+.bookmark-side {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bookmark-side-head,
+.bookmark-side-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+/* four buttons in half the width of the popup */
+.bookmark-side-tools .control-bar-button {
+  padding: 0 7px;
+}
+
+.bookmark-side-title {
+  color: var(--tu-text);
+  font-weight: 650;
+  font-size: 12.5px;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.bookmark-tree-select {
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 180px;
+  height: var(--tu-control-height);
+  padding: 0 6px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface);
+  color: var(--tu-text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.bookmark-tree-select:disabled {
+  border-color: var(--tu-line);
+  color: #a9b1bd;
+}
+
+.bookmark-side-where {
+  font-size: 11px;
+  color: var(--tu-text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookmark-tree {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface);
+}
+
+.bookmark-tree .tree-view {
+  border: none;
+  overflow: visible;
+}
+
+.bookmark-empty {
+  padding: 8px;
+  font-size: 12px;
+  color: var(--tu-text-soft);
+}
+
+.bookmark-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.bookmark-item-mark {
+  color: var(--tu-text-soft);
+  width: 12px;
+  text-align: center;
+  flex: none;
+}
+
+.bookmark-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookmark-item-count {
+  color: var(--tu-text-faint);
+  font-size: 11px;
+}
+
+.bookmark-item-separator .bookmark-item-title {
+  color: var(--tu-text-faint);
+  font-style: italic;
+}
+
+/* the search: an editable line (the look of the popup's other search fields), a clear mark in it,
+   and where it looks */
+.bookmark-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bookmark-search-field-box {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bookmark-search-field {
+  margin: 0;
+  padding-right: 26px;
+}
+
+.bookmark-search-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--tu-text-soft);
+  cursor: pointer;
+}
+
+.bookmark-search-clear svg {
+  width: 12px;
+  height: 12px;
+}
+
+.bookmark-item-mark-found {
+  background: #fde68a;
+  color: inherit;
+  padding: 0;
+}
+
+.bookmark-item-url {
+  color: var(--tu-text-soft);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookmark-tree-found {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--tu-text-soft);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.bookmark-tree-found-button {
+  flex: none;
+}
+
+.bookmark-tree-found-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

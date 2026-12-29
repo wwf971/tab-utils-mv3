@@ -1,0 +1,9 @@
+# These files come from the icon factory (@icon-factory/README.md) and are written by it: a change
+# of the icon is made there, then given out again (icon_factory.py distribute).
+icon: tab-utils
+version: v01_20260826_1543+09
+set: extension
+hashByFile:
+  icon-16x16.png: 6294e12a019da49e
+  icon-48x48.png: 63384588dea18010
+  icon-128x128.png: 0b7c7c9ee102939a

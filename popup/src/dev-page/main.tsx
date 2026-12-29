@@ -12,6 +12,7 @@ import {
 import App from '../App'
 import { TabItemExamples } from './TabItemExamples'
 import './dev.css'
+import '../theme.css'
 
 const surfaces: ExtensionDevSurface[] = [
   {

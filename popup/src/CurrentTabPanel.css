@@ -1,7 +1,7 @@
 .current-tab-panel {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
 }
 
 .current-tab-header {
@@ -10,7 +10,7 @@
   gap: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #374151;
+  color: var(--tu-text);
 }
 
 .current-tab-refresh {
@@ -18,11 +18,11 @@
   cursor: pointer;
   width: 13px;
   height: 13px;
-  color: #6b7280;
+  color: var(--tu-text-soft);
 }
 
 .current-tab-refresh:hover {
-  color: #1f2937;
+  color: var(--tu-text);
 }
 
 .current-tab-refresh svg {
@@ -30,14 +30,13 @@
   height: 13px;
 }
 
+/* the tab itself is the card: no second frame around it */
 .current-tab-item {
-  border: 1px solid #e5e7eb;
-  border-radius: 2px;
-  padding: 2px;
+  min-width: 0;
 }
 
 .current-tab-empty {
-  color: #9ca3af;
+  color: var(--tu-text-faint);
   font-size: 12px;
   padding: 4px 2px;
 }
@@ -46,9 +45,4 @@
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-.current-tab-note {
-  color: #b91c1c;
-  font-size: 11px;
 }

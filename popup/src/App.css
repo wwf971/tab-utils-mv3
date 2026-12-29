@@ -1,24 +1,14 @@
+/* The parts of the popup that are the shell's own. The look they share with every panel (head, tab
+   row, the content area that scrolls, settings groups, the values of colours and sizes) is in
+   theme.css. */
+
 .popup-container {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  background: #ffffff;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.popup-header {
-  padding: 7px 9px;
-  border-bottom: 1px solid #e5e7eb;
-  background: #f9fafb;
-}
-
-.popup-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #111827;
 }
 
 .loading {
@@ -29,78 +19,12 @@
   min-width: 0;
   min-height: 0;
   padding: 5px;
-  color: #6b7280;
-  font-size: 14px;
 }
 
-.popup-config-panel {
-  padding: 5px;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-/* Restore tab: drop the config group title gap and cut the subtab panel
-   top padding in half (ConfigPanel default is 4px title margin and 7px
-   content padding). */
-.popup-config-panel-restore [class*="configGroupTitle"] {
-  margin-bottom: 0;
-}
-
-.popup-config-panel-restore [class*="configSubtabContent"] {
-  padding-top: 3.5px;
-}
-
-.popup-global-message {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  flex: 0 0 auto;
-  min-width: 0;
-  background: #ffffff;
-}
-
+/* the modes of a tab's panel, over the panel */
 .search-workspace-mode-control {
   display: flex;
   min-width: 0;
-  padding-bottom: 2px;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.badge-count-control {
-  display: inline-flex;
-  align-items: stretch;
-  gap: 2px;
-  white-space: nowrap;
-}
-
-.badge-count-button {
-  min-height: 23px;
-  padding: 2px 6px;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
-  color: #4b5563;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.badge-count-button-selected {
-  position: relative;
-  z-index: 1;
-  border-color: #93c5fd;
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
-.badge-count-button:disabled {
-  cursor: default;
-  opacity: 0.56;
 }
 
 .snapshot-workspace,
@@ -114,53 +38,77 @@
 .snapshot-workspace {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
 }
 
+/* the tabs of the Snapshots tab: the two lists, and a tab for each snapshot opened. Tabs of
+   sheets: the one shown is joined to its sheet below, the others stand back. */
 .snapshot-workspace .tabs-on-top-header {
-  border-bottom-width: 1px;
-  border-radius: 2px 2px 0 0;
-  background: #f3f5f7;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--tu-line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .snapshot-workspace .tabs-on-top-track,
 .snapshot-workspace .tabs-on-top-header-right {
-  min-height: 26px;
+  min-height: 28px;
+}
+
+.snapshot-workspace .tabs-on-top-content {
+  padding-top: 7px;
 }
 
 .snapshot-workspace .tabs-on-top-header-right {
-  gap: 3px;
-  padding-left: 4px;
-  background: #f3f5f7;
-  box-shadow: -4px 0 6px rgba(243, 245, 247, 0.9);
+  gap: 4px;
+  padding-left: 6px;
+  background: var(--tu-surface);
+  box-shadow: -6px 0 8px rgba(255, 255, 255, 0.9);
 }
 
 .snapshot-workspace .tab-on-top-btn,
 .snapshot-workspace .snapshot-main-tab-button {
-  min-height: 24px;
-  padding: 3px 5px;
-  border-radius: 2px 2px 0 0;
-  border-bottom-width: 1px;
+  min-height: 27px;
   margin-bottom: -1px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-bottom-width: 1px;
+  border-radius: var(--tu-radius) var(--tu-radius) 0 0;
+  background: transparent;
+  color: var(--tu-text-soft);
   font-size: 12px;
-  font-weight: 450;
+  font-weight: 500;
   line-height: 16px;
-  gap: 3px;
+  gap: 4px;
+}
+
+.snapshot-workspace .tab-on-top-btn:hover,
+.snapshot-workspace .snapshot-main-tab-button:hover {
+  background: var(--tu-surface-soft);
+  color: var(--tu-text);
 }
 
 .snapshot-workspace .tab-on-top-btn.active,
 .snapshot-workspace .snapshot-main-tab-button.active {
-  border-bottom-width: 1px;
+  border-color: var(--tu-line);
+  border-bottom-color: var(--tu-surface);
+  background: var(--tu-surface);
+  color: var(--tu-accent-strong);
 }
 
 .snapshot-workspace .tab-label {
   font-size: 12px;
+  font-weight: 500;
   line-height: 16px;
+}
+
+.snapshot-workspace .tab-on-top-btn.active .tab-label {
+  font-weight: 500;
 }
 
 .snapshot-workspace .tab-close-btn {
   padding: 1px;
-  margin-right: -1px;
+  margin-right: -2px;
 }
 
 .snapshot-workspace .tab-close-btn svg {
@@ -171,23 +119,27 @@
 .snapshot-workspace .tab-create-btn,
 .snapshot-workspace .tab-line-mode-toggle,
 .snapshot-workspace .tab-header-right-btn {
-  min-height: 20px;
-  padding: 2px 5px;
-  font-size: 11px;
-  border-radius: 2px;
+  min-height: 22px;
+  padding: 2px 7px;
+  border-color: var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface);
+  color: var(--tu-text-soft);
+  font-size: 11.5px;
+  font-weight: 500;
 }
 
 .snapshot-storage-usage {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  color: #64748b;
+  color: var(--tu-text-soft);
   font-size: 12px;
   user-select: text;
 }
 
 .snapshot-storage-usage.snapshot-storage-warning {
-  color: #a33a2b;
+  color: var(--tu-danger);
 }
 
 .local-storage-overview,
@@ -195,7 +147,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  color: #475569;
+  color: var(--tu-text-soft);
   font-size: 12px;
 }
 
@@ -207,20 +159,20 @@
   gap: 5px;
   min-height: 24px;
   padding: 2px 4px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--tu-line);
 }
 
 .local-storage-overview-header {
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #64748b;
+  border-top: 1px solid var(--tu-line);
+  background: var(--tu-surface-soft);
+  color: var(--tu-text-soft);
   font-size: 11px;
   font-weight: 600;
 }
 
 .local-storage-overview-name {
-  color: #334155;
-  font-weight: 550;
+  color: var(--tu-text);
+  font-weight: 500;
 }
 
 .local-storage-overview-value {
@@ -234,41 +186,24 @@
   gap: 5px;
   min-height: 24px;
   padding: 3px 4px;
-  color: #334155;
+  color: var(--tu-text);
   font-weight: 600;
 }
 
+/* a .control-bar-button under the table */
 .local-storage-refresh-button {
-  min-height: 23px;
-  margin-top: 3px;
-  padding: 2px 6px;
-  border: 1px solid #cbd5e1;
-  border-radius: 2px;
-  background: #ffffff;
-  color: #334155;
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.local-storage-refresh-button:hover {
-  background: #f1f5f9;
-}
-
-.local-storage-refresh-button:disabled {
-  cursor: default;
-  opacity: 0.48;
+  margin-top: 5px;
 }
 
 .snapshot-workspace-loading {
   min-height: 120px;
-  color: #64748b;
+  color: var(--tu-text-soft);
   font-size: 12px;
 }
 
 .snapshot-storage-warning,
 .snapshot-error-text {
-  color: #a33a2b;
+  color: var(--tu-danger);
 }
 
 .snapshot-error-text {
@@ -287,22 +222,66 @@
 .snapshot-detail-loading {
   min-height: 180px;
   padding: 8px;
-  color: #64748b;
+  color: var(--tu-text-soft);
   font-size: 12px;
 }
 
 .retention-panel {
-  padding: 0 4px 4px;
+  width: 100%;
+  min-width: 0;
 }
 
 .retention-description {
-  margin-bottom: 4px;
-  color: #64748b;
-  font-size: 11px;
-  line-height: 15px;
+  margin-bottom: 7px;
+  color: var(--tu-text-soft);
+  font-size: 12px;
+  line-height: 16px;
 }
 
 /* the built-in row buttons and the policy buttons share one wrapping row */
 .retention-panel .metadata-kv-actions {
   flex-wrap: wrap;
+}
+
+.snapshot-cloud-message {
+  font-size: 12px;
+  line-height: 16px;
+  margin: 2px 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.remote-page-sides {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.remote-page-side {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.remote-page-side-title {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 3px;
+}
+
+/* a tab of plugins: what each puts into the mode shown, one under another */
+.plugin-subtab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* a page of a plugin (?view=name) while its plugin is being read, or is off */
+.plugin-view-wait {
+  padding: 24px 12px;
+  color: var(--tu-text-soft);
+  font-size: 12px;
 }

@@ -7,6 +7,12 @@
   --popup-height: 580px;
 }
 
+/* the same page opened in a browser tab of its own (viewMode.ts): the whole window */
+html.view-page {
+  --popup-width: 100vw;
+  --popup-height: 100vh;
+}
+
 html, body {
   margin: 0;
   padding: 0;

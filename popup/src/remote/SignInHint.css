@@ -1,0 +1,100 @@
+/* SignInHint.tsx, and the account on the Common tab (RemoteAccountPanel.tsx). The box is the
+   popup's shared one for a list with nothing in it (theme.css, popup-empty). */
+
+.sign-in-hint {
+  min-height: 150px;
+  padding: 18px 24px;
+}
+
+.sign-in-hint-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sign-in-hint-place {
+  margin-top: 6px;
+  color: var(--tu-text-faint);
+  font-size: 11.5px;
+}
+
+.sign-in-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--tu-control-height);
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--tu-accent-line);
+  border-radius: var(--tu-radius);
+  background: var(--tu-accent-soft);
+  color: var(--tu-text);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.sign-in-line-words {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sign-in-line .control-bar-button {
+  flex: none;
+}
+
+.remote-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.remote-account-words {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.remote-account-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.remote-account-state::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tu-text-faint);
+  content: "";
+}
+
+.remote-account-state-ready::before {
+  background: var(--tu-ok-mark);
+}
+
+.remote-account-state-down::before {
+  background: var(--tu-danger);
+}
+
+.remote-account-says {
+  color: var(--tu-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.remote-account-buttons {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.remote-account-buttons svg {
+  width: 13px;
+  height: 13px;
+}

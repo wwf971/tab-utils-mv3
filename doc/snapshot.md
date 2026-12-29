@@ -480,6 +480,16 @@ When true, manifest generation includes `unlimitedStorage`. When false, it does 
 
 The warning threshold remains active in both builds. Unlimited storage reduces browser quota restrictions but does not guarantee available disk space.
 
+## A copy in the cloud
+
+A snapshot can be kept in the cloud as well ([The tab cloud](./tab-cloud.md)): a remote backup of the snapshots this browser takes, from the Snapshots tab.
+
+- **Put in Cloud** (the list of this browser): each selected snapshot goes up as the gzip of its json, to a signed address of the cloud's bucket, and is kept once it is there. It keeps when and where it was taken (its time, the zone of this machine, the browser).
+- **In the Cloud** (a tab of its own): the snapshots the cloud keeps, the latest first. **Bring into This Browser** copies one back as a snapshot of this browser (message `snapshotImport` of the background), pinned, so the cleaning keeps it until it is unpinned; it is then restored from the Restore tab as any other. A snapshot listed here already (the same id) is left as it is.
+- The cloud keeps a number of snapshots; when one more is kept, the oldest not pinned goes. Pin one there to keep it.
+
+Code: `popup/src/snapshot-cloud/SnapshotCloudStore.ts`; `importSnapshot` in `background/snapshot-capture.js`.
+
 ## Code boundaries
 
 The feature should be split into small background modules while keeping `background.js` as the entry and coordinator.

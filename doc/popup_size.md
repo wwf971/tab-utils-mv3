@@ -8,7 +8,10 @@ The sizing relationship is:
 html and body define the window size
   -> #root fills the document
       -> .popup-container fills #root
-          -> content panels scroll inside the fixed popup
+          -> .popup-header               the title, what the extension is doing, Open in a Tab
+          -> .popup-config-panel         the tab row and the tab shown: never scrolls
+              -> the content area        the one box that scrolls (configSubtabContent of the config panel)
+                  -> a list              fills what is left of the height and scrolls itself; then nothing around it does
 ```
 
 ## Source of truth
@@ -37,8 +40,15 @@ Chrome and Firefox use the same popup CSS. Browser-specific manifest or JavaScri
 - Use `box-sizing: border-box` so borders and padding stay inside the specified size.
 - Keep the popup within browser extension-popup limits. Oversized dimensions can be restricted by the browser.
 - Put overflow scrolling on an inner content panel. Keep the document itself fixed to avoid window-size changes between views.
-- A view whose inner areas scroll must not also overflow the popup. Two nested vertical scrollbars look broken. The Restore tab, for example, measures its available height once when it mounts and gives the remaining height to its events table, so the popup-level panel never scrolls there (refer to [Snapshot recovery](./snapshot_recover.md#panel-height)).
+- A view whose inner areas scroll must not also overflow the popup. Two nested vertical scrollbars look broken. A list therefore gets exactly the height that is left (`popup/src/popupHeightFit.ts`): the lists of Search, Duplicates, Remote and Bookmarks, and the events table of Restore (refer to [Snapshot recovery](./snapshot_recover.md#panel-height)). A button that comes and goes under a list, such as Load More, is told to the hook, which measures again.
+- The frame around the content area has `overflow: hidden`, and the panel in it `min-height: 0`. Without the second, the panel keeps the full height of the frame whatever stands beside it, and the frame overflows by that much.
 
 ## Verification
 
+`pnpm test:popup` opens the built popup in a real browser, walks every tab, and fails when more than one box around a tab scrolls or a tab of the row is out of sight.
+
 The development preview can provide its own wrapper size and hide root sizing mistakes. Build the extension and open the real packaged popup in both Chrome and Firefox when verifying size behavior.
+
+## The page in a tab of its own
+
+**Open in a Tab** (the head of the popup) opens the same page as `popup/build/index.html?view=page` in a browser tab (`popup/src/viewMode.ts`). There `html.view-page` sets `--popup-width` and `--popup-height` to the whole window, so every rule above holds with the window's size. The Remote tab then shows this browser's tabs (the Search panel) beside the cloud's.

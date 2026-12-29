@@ -6,42 +6,41 @@
   align-items: center;
   justify-content: center;
   padding: 8px;
-  background: rgba(17, 24, 39, 0.35);
+  background: var(--tu-backdrop);
 }
 
 .remote-upload-panel {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
   width: 100%;
   max-width: 560px;
   min-width: 0;
   max-height: 100%;
   overflow: auto;
-  padding: 4px;
-  border: 1px solid #93c5fd;
-  border-radius: 2px;
-  background: #f5f9ff;
+  padding: 12px 14px 13px;
 }
 
 .remote-upload-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: #1f2937;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--tu-text);
 }
 
 .remote-upload-target {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 8px;
 }
 
+/* the two pickers start at one place */
 .remote-upload-target-label {
+  flex: 0 0 90px;
+  white-space: nowrap;
   font-size: 12px;
-  color: #374151;
-  flex: none;
+  color: var(--tu-text-soft);
 }
 
 .remote-upload-option {
@@ -53,7 +52,7 @@
   max-width: 100%;
   gap: 4px;
   font-size: 12px;
-  color: #374151;
+  color: var(--tu-text);
   cursor: pointer;
   user-select: none;
 }
@@ -68,23 +67,24 @@
 }
 
 .remote-upload-option-disabled {
-  color: #9ca3af;
+  color: var(--tu-text-faint);
   cursor: default;
 }
 
 .remote-upload-actions {
   display: flex;
-  gap: 4px;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .remote-upload-progress {
   font-size: 12px;
-  color: #1d4ed8;
+  color: var(--tu-accent-strong);
   user-select: text;
 }
 
 .remote-upload-row-fail .tab-item {
-  background: #fdf1ef;
+  background: var(--tu-danger-soft);
 }
 
 .remote-upload-row-success .tab-item {

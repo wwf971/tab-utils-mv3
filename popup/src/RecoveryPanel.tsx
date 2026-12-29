@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { observer } from 'mobx-react-lite'
 import {
   ButtonWithDropDown,
@@ -8,30 +8,27 @@ import {
 import { Maximize2, X } from 'lucide-react'
 import type { SnapshotDetailData } from '@wwf971/tab-manage-frontend-common'
 import { PopupStore } from './PopupStore'
+import { heightToWindowBottom, scrollerOverflowOf } from './popupHeightFit'
 import './RecoveryPanel.css'
 
-// The Restore tab fills the fixed popup height; the popup itself must never
-// get a vertical scrollbar (refer to /doc/popup_size.md). All content around
-// this panel has fixed height, so the panel height is measured once at mount:
-// first fill down to the popup bottom, then shave off exactly the overflow
-// that the scrolling ancestor still reports. The events table inside is the
+// The Restore tab fills the fixed popup height; nothing around the panel may scroll (refer to
+// /doc/popup_size.md). All content around this panel has fixed height, so the panel height is
+// measured when it mounts and when the window changes its size: down to the bottom of the window,
+// then less what the scrolling box still reports as too much. The events table inside is the
 // flexible area that absorbs the resulting height.
 function usePanelHeightFit(panelRef: React.RefObject<HTMLDivElement>) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const panelEl = panelRef.current
-    if (!panelEl) return
-    const scrollerEl = panelEl.closest('.popup-config-panel') as HTMLElement | null
-    if (scrollerEl) scrollerEl.scrollTop = 0
-    const panelTop = panelEl.getBoundingClientRect().top
-    let height = document.documentElement.clientHeight - panelTop
-    panelEl.style.height = `${Math.max(320, height)}px`
-    if (scrollerEl) {
-      const overflow = scrollerEl.scrollHeight - scrollerEl.clientHeight
-      if (overflow > 0) {
-        height -= overflow
-        panelEl.style.height = `${Math.max(320, height)}px`
-      }
+    if (!panelEl) return undefined
+    const fit = () => {
+      const height = heightToWindowBottom(panelEl, 320)
+      panelEl.style.height = `${height}px`
+      const overflow = scrollerOverflowOf(panelEl)
+      if (overflow > 0) panelEl.style.height = `${Math.max(320, height - overflow)}px`
     }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
   }, [panelRef])
 }
 
@@ -116,7 +113,7 @@ export const RecoveryPanel = observer(function RecoveryPanel({
         <div className="recovery-confirm-row">
           <button
             type="button"
-            className="recovery-button recovery-button-primary"
+            className="control-bar-button control-bar-button-primary"
             disabled={isBusy || !calculatedSnapshot || store.recoveryPhase === 'restored'}
             onClick={() => store.restoreRecovery()}
           >
@@ -180,7 +177,7 @@ const ReplayModeRow = observer(function ReplayModeRow({
       </label>
       <button
         type="button"
-        className="recovery-button recovery-button-primary"
+        className="control-bar-button control-bar-button-primary"
         disabled={!store.recoverySnapshot}
         title={replayButtonTitle(store)}
         onClick={() => store.replayRecoveryByMode()}
@@ -197,7 +194,7 @@ const ReplayModeRow = observer(function ReplayModeRow({
       </label>
       <button
         type="button"
-        className="recovery-button"
+        className="control-bar-button"
         disabled={isBusy}
         onClick={() => store.loadRecoverySource()}
       >
@@ -416,7 +413,7 @@ const RecoveryEventPopup = observer(function RecoveryEventPopup({
             <RecoveryEventColCountControl store={store} />
             <button
               type="button"
-              className="recovery-button recovery-button-primary"
+              className="control-bar-button control-bar-button-primary"
               disabled={
                 store.isSnapshotBusy ||
                 !store.recoverySnapshot ||
@@ -457,8 +454,8 @@ function SnapshotOverview({
   const summary = (
     <span className="recovery-overview-summary">
       <span className="recovery-overview-summary-item">{snapshot.snapshotGenerateAtText}</span>
-      <span className="recovery-overview-summary-item">{windowCount} windows</span>
-      <span className="recovery-overview-summary-item">{tabCount} tabs</span>
+      <span className="recovery-overview-summary-item">{windowCount} {windowCount === 1 ? 'window' : 'windows'}</span>
+      <span className="recovery-overview-summary-item">{tabCount} {tabCount === 1 ? 'tab' : 'tabs'}</span>
     </span>
   )
   return (

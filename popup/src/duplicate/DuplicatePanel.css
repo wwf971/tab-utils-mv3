@@ -2,27 +2,6 @@
    reuse the Search tab classes (tab-search-panel, tab-search-message,
    tab-search-results); only what is the tab's own is styled here. */
 
-.duplicate-empty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 0 24px;
-  border: 1px dashed #dbe0e7;
-  color: #64748b;
-  font-size: 11px;
-  line-height: 16px;
-  text-align: center;
-}
-
-.duplicate-empty-title {
-  color: #334155;
-  font-size: 12px;
-  font-weight: 600;
-}
-
 /* Key rule table: a FolderView with its header, tight rows */
 .duplicate-rule-list {
   width: 100%;
@@ -54,7 +33,7 @@
 }
 
 .duplicate-rule-row-off .duplicate-rule-text {
-  color: #94a3b8;
+  color: var(--tu-text-faint);
 }
 
 .duplicate-rule-check {
@@ -82,23 +61,23 @@
   display: block;
   min-width: 0;
   overflow: hidden;
-  color: #1f2937;
+  color: var(--tu-text);
   text-overflow: ellipsis;
   white-space: nowrap;
   line-height: 16px;
 }
 
 .duplicate-rule-text-muted {
-  color: #94a3b8;
+  color: var(--tu-text-faint);
 }
 
 .duplicate-rule-mark {
   flex: 0 0 auto;
   padding: 0 3px;
-  border: 1px solid #dbe0e7;
-  border-radius: 2px;
-  color: #64748b;
-  background: #f8fafc;
+  border: 1px solid var(--tu-line);
+  border-radius: var(--tu-radius-small);
+  color: var(--tu-text-soft);
+  background: var(--tu-surface-soft);
   font-size: 10px;
   line-height: 13px;
 }
@@ -119,6 +98,6 @@
 }
 
 .duplicate-match-mode-label {
-  color: #64748b;
+  color: var(--tu-text-soft);
   font-size: 11px;
 }

@@ -171,7 +171,7 @@ export const RemoteWindowSelect = observer(function RemoteWindowSelect({
                   </span>
                   <span className="remote-window-select-item-info">
                     {windowItem.tabCount ?? 0} tabs
-                    {windowId === store.windowDefaultId ? ' · default' : ''}
+                    
                   </span>
                 </div>
               )

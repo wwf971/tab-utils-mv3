@@ -26,6 +26,10 @@
       await api.resetSnapshotAndCleanAlarms()
       return { success: true, state: await api.getSnapshotState() }
     }
+    if (message.action === 'snapshotImport') {
+      const imported = await api.importSnapshot(message.snapshot)
+      return { success: true, imported, state: await api.getSnapshotState() }
+    }
     if (message.action === 'snapshotSetPinned') {
       await api.enqueueStorageTask(() => api.setSnapshotsPinned(
         message.snapshotIds,

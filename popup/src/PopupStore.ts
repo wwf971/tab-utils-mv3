@@ -12,8 +12,12 @@ import {
   createWindowsTabQuerySource
 } from './TabSearchCore'
 import { TabBringCore, type TabBringRef } from './TabBringCore'
+import { SIGN_IN_FIRST } from './remote/signInText'
 import { RemoteStore, type RemoteUploadTab } from './remote/RemoteStore'
 import { DuplicateStore } from './duplicate/DuplicateStore'
+import { BookmarkStore } from './bookmark/BookmarkStore'
+import { SnapshotCloudStore } from './snapshot-cloud/SnapshotCloudStore'
+import { PluginStore } from './plugin/PluginStore'
 import { formatDuration, parseDuration } from './durationText'
 
 // Result of a cleaning policy edit, in the shape MetadataKeyValues expects.
@@ -161,10 +165,10 @@ const snapshotMessageIdle: SnapshotMessageState = {
 
 const snapshotListColWidthDefault = {
   snapshot: 150,
-  pinned: 48,
-  windows: 46,
-  tabs: 40,
-  size: 46
+  pinned: 62,
+  windows: 48,
+  tabs: 50,
+  size: 72
 }
 
 export class PopupStore {
@@ -259,17 +263,27 @@ export class PopupStore {
   tabBring: TabBringCore | null = null
   // Raised on every open; the panel is keyed by it so a reopen remounts it.
   tabBringOpenCount = 0
-  // Remote (tab cloud) features, in their own store. Refer to
-  // backend/tab_cloud.md for the overall design.
+  // The tab cloud (windows of tabs kept away from the browser), in its own store. Refer to
+  // doc/tab-cloud.md for the overall design.
   remote = new RemoteStore({
     getContextCountSide: () => this.tabContextCountSide
   })
   // Duplicate tab detection, in its own store. Refer to
   // /doc/tab_duplicate.md.
   duplicate = new DuplicateStore()
+  // the Bookmarks tab: this browser's bookmarks and the bookmark trees of the cloud
+  bookmark = new BookmarkStore(this.remote)
+  // the snapshots this browser keeps in the cloud (a remote backup)
+  snapshotCloud = new SnapshotCloudStore(this.remote, () => { void this.refreshSnapshotState() })
+  // the plugins: optional parts the reader turns on or off, each with a popup part of its own.
+  // Refer to /doc/plugin.md.
+  plugin = new PluginStore(this)
+  // ended once the address of the cloud and the sign-in were read from storage: what asks the
+  // cloud right as the page opens (a page of a plugin) waits for it
+  remoteReady: Promise<unknown> = Promise.resolve()
 
   constructor() {
-    makeAutoObservable(this, { remote: false, duplicate: false }, { autoBind: true })
+    makeAutoObservable(this, { remote: false, duplicate: false, bookmark: false, snapshotCloud: false, plugin: false, remoteReady: false }, { autoBind: true })
   }
 
   get isSnapshotBusy() {
@@ -278,8 +292,9 @@ export class PopupStore {
 
   async initialize() {
     this.startRecoveryUpdates()
-    void this.remote.init()
+    this.remoteReady = this.remote.init().catch(() => undefined)
     void this.duplicate.init()
+    void this.plugin.init()
     try {
       const [settingsResult, snapshotResponse] = await Promise.all([
         chrome.storage.sync.get([
@@ -382,6 +397,7 @@ export class PopupStore {
     if (message?.action === 'snapshotRecoveryChanged') {
       this.queueRecoveryRefresh()
     }
+    if (message?.action === 'pluginChanged') this.plugin.handleRuntimeMessage(message)
     if (message?.action === 'browserStateChanged') {
       this.tabSearch.queueSearchRefresh()
       this.tabSearch.queueContextRefresh()
@@ -432,6 +448,7 @@ export class PopupStore {
     this.closeTabBring()
     this.remote.dispose()
     this.duplicate.dispose()
+    this.plugin.dispose()
   }
 
   // Upload panel in the Search tab: openers resolve the local tabs to upload;
@@ -442,7 +459,7 @@ export class PopupStore {
       return
     }
     if (!this.remote.isLoggedIn) {
-      this.tabSearch.setMessage('error', 'Log in to Tab Cloud before uploading')
+      this.tabSearch.setMessage('error', SIGN_IN_FIRST)
       return
     }
     this.remote.openUploadPanel(tabs, sourceText)
@@ -450,7 +467,7 @@ export class PopupStore {
 
   async openRemoteUploadForWindow(windowSourceId: number) {
     if (!this.remote.isLoggedIn) {
-      this.tabSearch.setMessage('error', 'Log in to Tab Cloud before uploading')
+      this.tabSearch.setMessage('error', SIGN_IN_FIRST)
       return
     }
     await this.remote.openUploadPanelForWindow(windowSourceId)
@@ -506,6 +523,31 @@ export class PopupStore {
     if (this.tabSearch.isContextMode) await this.tabSearch.refreshContexts()
     if (this.tabSearch.textCommitted) await this.tabSearch.search(true)
     if (this.isWindowsAllUsed) this.queueWindowsAllRefresh()
+    return result.isOk
+  }
+
+  // The upload panel with an option of a plugin checked: the tabs still to upload are handed to
+  // the plugin with what the panel says (the window, the tags, whether to close), instead of being
+  // uploaded by the panel.
+  async applyRemoteUploadByPlugin(pluginId: string) {
+    const panel = this.remote.uploadPanel
+    if (!panel || panel.isApplying) return false
+    const tabList = panel.tabList
+      .filter((tab) => tab.status !== 'success')
+      .map((tab) => ({ tabSourceId: tab.tabSourceId, title: tab.title, url: tab.url }))
+    if (tabList.length === 0) return false
+    panel.isApplying = true
+    const result = await this.plugin.uploadOptionRun(pluginId, {
+      tabList,
+      windowId: panel.windowIdSelected,
+      tagIdList: [...panel.tagIdsSelected],
+      isCloseOnSuccess: panel.isCloseOnSuccess
+    })
+    runInAction(() => {
+      if (this.remote.uploadPanel) this.remote.uploadPanel.isApplying = false
+      this.tabSearch.setMessage(result.isOk ? 'success' : 'error', result.messageText)
+      if (result.isOk) this.remote.closeUploadPanel()
+    })
     return result.isOk
   }
 

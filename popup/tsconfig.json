@@ -23,9 +23,17 @@
     "strictNullChecks": false,
 
     /* Types */
-    "types": ["chrome"]
+    "types": ["chrome"],
+
+    /* The popup part of a plugin lies outside this folder (../plugin/{id}/popup) and is built
+       with the popup (vite: resolve.dedupe). A package of the popup that is not found from there
+       is named here for the type check */
+    "baseUrl": ".",
+    "paths": {
+      "@wwf971/tab-manage-frontend-common": ["./node_modules/@wwf971/tab-manage-frontend-common/src/index.ts"]
+    }
   },
-  "include": ["src"],
+  "include": ["src", "../plugin/*/popup", "../plugin/*/shared"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
 

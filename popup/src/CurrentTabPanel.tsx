@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite'
 import { FileIcon, RefreshIcon } from '@wwf971/react-comp-misc'
 import { TabItem } from '@wwf971/tab-manage-frontend-common'
 import { PopupStore } from './PopupStore'
+import { SignInHint } from './remote/SignInHint'
 import './CurrentTabPanel.css'
 
 // The 'Current Tab' panel mode of the Search tab: shows only the currently
@@ -68,9 +69,7 @@ export const CurrentTabPanel = observer(function CurrentTabPanel({
           Upload to Remote with Tags...
         </button>
       </div>
-      {!remote.isLoggedIn ? (
-        <div className="current-tab-note">Log in to Tab Cloud before uploading</div>
-      ) : null}
+      <SignInHint store={remote} says="A tab is uploaded once you are." isLine />
     </div>
   )
 })

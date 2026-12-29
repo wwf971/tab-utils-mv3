@@ -2,7 +2,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   position: relative;
   width: 100%;
   min-width: 0;
@@ -14,49 +14,11 @@
   gap: 6px;
 }
 
-.remote-scope-toggle,
-.remote-field-toggle {
-  display: flex;
-  gap: 0;
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.remote-scope-button {
-  border: none;
-  background: #f9fafb;
-  font-size: 11px;
-  padding: 2px 8px;
-  cursor: pointer;
-  color: #6b7280;
-}
-
-.remote-scope-button + .remote-scope-button {
-  border-left: 1px solid #d1d5db;
-}
-
-.remote-scope-button-active {
-  background: #e0edff;
-  color: #1d4ed8;
-}
-
-.remote-settings-icon {
-  margin-left: auto;
-  display: inline-flex;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  color: #6b7280;
-}
-
-.remote-settings-icon:hover {
-  color: #1f2937;
-}
-
-.remote-settings-icon svg {
-  width: 16px;
-  height: 16px;
+/* the word before the chips of what a search looks in */
+.remote-field-label {
+  margin: 0 2px 0 4px;
+  color: var(--tu-text-faint);
+  font-size: 11.5px;
 }
 
 .remote-search-tags {
@@ -67,7 +29,7 @@
 
 .remote-search-tags-label {
   font-size: 12px;
-  color: #374151;
+  color: var(--tu-text);
   flex: none;
 }
 
@@ -79,15 +41,15 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
   padding: 3px 4px;
-  background: #fafafa;
+  background: var(--tu-surface-soft);
 }
 
 .remote-restore-pick-label {
   font-size: 12px;
-  color: #374151;
+  color: var(--tu-text);
   flex: none;
 }
 
@@ -96,7 +58,7 @@
 .remote-settings-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(17, 24, 39, 0.35);
+  background: var(--tu-backdrop);
   z-index: 40;
   display: flex;
   align-items: flex-start;
@@ -106,23 +68,23 @@
 
 .remote-settings-panel {
   position: relative;
-  background: #fff;
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
+  background: var(--tu-surface);
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius-large);
   width: 100%;
   max-width: 560px;
   max-height: 100%;
   overflow-y: auto;
-  padding: 6px;
+  padding: 10px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .remote-settings-message {
   min-height: 18px;
   padding: 1px 2px;
-  color: #64748b;
+  color: var(--tu-text-soft);
   font-size: 11px;
   line-height: 16px;
   overflow-wrap: anywhere;
@@ -135,18 +97,9 @@
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  font-weight: 600;
-  border-bottom: 1px solid #e5e7eb;
-  padding-bottom: 4px;
-}
-
-.remote-settings-close {
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
-  background: #f9fafb;
-  font-size: 11px;
-  padding: 1px 8px;
-  cursor: pointer;
+  font-weight: 650;
+  border-bottom: 1px solid var(--tu-line);
+  padding-bottom: 7px;
 }
 
 .remote-login-control {
@@ -157,7 +110,7 @@
 
 .remote-login-state {
   font-size: 12px;
-  color: #374151;
+  color: var(--tu-text);
 }
 
 .remote-login-buttons {
@@ -174,7 +127,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: 52px 12px 12px;
-  background: rgba(17, 24, 39, 0.45);
+  background: var(--tu-backdrop);
 }
 
 .remote-login-popup {
@@ -185,9 +138,9 @@
   width: 320px;
   max-width: 100%;
   padding: 6px;
-  border: 1px solid #cbd5e1;
-  border-radius: 2px;
-  background: #ffffff;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius-large);
+  background: var(--tu-surface);
 }
 
 .remote-login-popup-title {
@@ -196,8 +149,8 @@
   justify-content: space-between;
   gap: 4px;
   padding-bottom: 3px;
-  border-bottom: 1px solid #e5e7eb;
-  color: #1f2937;
+  border-bottom: 1px solid var(--tu-line);
+  color: var(--tu-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -210,7 +163,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #6b7280;
+  color: var(--tu-text-soft);
   cursor: pointer;
 }
 
@@ -218,28 +171,28 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  color: #374151;
+  color: var(--tu-text);
   font-size: 11px;
 }
 
 .remote-login-input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 25px;
-  padding: 2px 5px;
-  border: 1px solid #cbd5e1;
-  border-radius: 1px;
-  color: #1f2937;
-  background: #ffffff;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  color: var(--tu-text);
+  background: var(--tu-surface);
   font: inherit;
 }
 
 .remote-login-input:focus {
-  border-color: #60a5fa;
   outline: none;
 }
 
 .remote-aws-status {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -250,21 +203,21 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #374151;
+  color: var(--tu-text);
 }
 
 .remote-aws-ok {
-  color: #15803d;
+  color: var(--tu-ok);
 }
 
 .remote-aws-bad {
-  color: #b91c1c;
+  color: var(--tu-danger);
 }
 
 .remote-cloud-error {
   display: flex;
   gap: 4px;
-  color: #a33a2b;
+  color: var(--tu-danger);
   font-size: 11px;
   line-height: 15px;
   overflow-wrap: anywhere;
@@ -279,7 +232,7 @@
 .remote-aws-table {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--tu-line);
   padding-top: 3px;
   user-select: text;
 }
@@ -294,12 +247,12 @@
 
 .remote-aws-table-name {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #374151;
+  color: var(--tu-text);
 }
 
 .remote-upload-readiness {
   padding: 2px 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--tu-line);
   font-size: 11px;
   user-select: text;
 }
@@ -313,17 +266,17 @@
 
 .remote-cloud-empty {
   padding: 4px 1px;
-  color: #64748b;
+  color: var(--tu-text-soft);
   font-size: 11px;
 }
 
 .remote-cloud-resource + .remote-cloud-resource {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--tu-line);
 }
 
 .remote-config-issue {
   padding: 1px 0 2px 8px;
-  color: #a33a2b;
+  color: var(--tu-danger);
   font-size: 10px;
   line-height: 14px;
   overflow-wrap: anywhere;
@@ -336,21 +289,21 @@
   gap: 4px;
   padding: 4px;
   border: 1px solid #d97706;
-  border-radius: 2px;
-  color: #7c2d12;
+  border-radius: var(--tu-radius);
+  color: var(--tu-warn);
   background: #fffbeb;
   font-size: 11px;
 }
 
 .remote-destructive-button {
-  border-color: #b91c1c;
-  color: #991b1b;
+  border-color: var(--tu-danger);
+  color: var(--tu-danger);
 }
 
 .remote-check-history {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--tu-line);
   user-select: text;
 }
 
@@ -359,7 +312,31 @@
   grid-template-columns: minmax(92px, 1fr) 52px minmax(120px, 1fr) 64px;
   gap: 4px;
   padding: 2px 0;
-  border-bottom: 1px solid #f1f5f9;
-  color: #475569;
+  border-bottom: 1px solid var(--tu-line);
+  color: var(--tu-text-soft);
   font-size: 10px;
+}
+
+.remote-login-message {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+/* what the cloud holds: a label at the left, its figure at the right, the whole width */
+.remote-cloud-count {
+  width: 100%;
+}
+
+/* it stands first in its frame: no line over it */
+.remote-cloud-count .remote-aws-table {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.remote-cloud-count .remote-aws-table-row {
+  gap: 12px;
+}
+
+.remote-cloud-count .remote-aws-table-row > span:last-child {
+  text-align: right;
 }

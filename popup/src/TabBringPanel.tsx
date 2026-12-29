@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite'
-import { FolderView } from '@wwf971/react-comp-misc'
+import { FolderView, SegmentedControl } from '@wwf971/react-comp-misc'
 import { PopupStore } from './PopupStore'
 import { SearchTabCell } from './SearchPanel'
 import {
@@ -70,22 +70,19 @@ export const TabBringPanel = observer(function TabBringPanel({
         {bring.pickSide === 'source'
           ? 'Bring tab(s) to'
           : `Bring ${bring.tabsSourceFixed.length} tab(s) to`}
-        <button
-          type="button"
-          className={`tab-bring-placement-button ${bring.placement === 'before' ? 'tab-bring-placement-button-active' : ''}`}
-          disabled={isBusy}
-          onClick={() => bring.setPlacement('before')}
-        >
-          Before
-        </button>
-        <button
-          type="button"
-          className={`tab-bring-placement-button ${bring.placement === 'after' ? 'tab-bring-placement-button-active' : ''}`}
-          disabled={isBusy}
-          onClick={() => bring.setPlacement('after')}
-        >
-          After
-        </button>
+        <SegmentedControl
+          data={{
+            valueSelected: bring.placement,
+            segList: [
+              { value: 'before', labelText: 'Before' },
+              { value: 'after', labelText: 'After' }
+            ]
+          }}
+          config={{ isDisabled: isBusy }}
+          onEvent={(eventType: string, eventData: Record<string, unknown>) => {
+            if (eventType === 'valueSelectedChange') bring.setPlacement(eventData.valueSelected === 'before' ? 'before' : 'after')
+          }}
+        />
         <span
           className={`tab-bring-target-title ${bring.tabTarget === null ? 'tab-bring-target-title-empty' : ''}`}
           title={bring.tabTarget?.titleText ?? ''}
@@ -202,7 +199,7 @@ export const TabBringPanel = observer(function TabBringPanel({
       {search.isMore && !bring.isSearchForbidden && !isCompact ? (
         <button
           type="button"
-          className="tab-search-load-more"
+          className="control-bar-button tab-search-load-more"
           disabled={isBusy}
           onClick={() => search.loadMore()}
         >
@@ -213,7 +210,7 @@ export const TabBringPanel = observer(function TabBringPanel({
       <div className="tab-bring-actions">
         <button
           type="button"
-          className="control-bar-button"
+          className="control-bar-button control-bar-button-primary"
           disabled={isBusy || !bring.isApplyReady}
           onClick={() => void store.applyTabBring()}
         >

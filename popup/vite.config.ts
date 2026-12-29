@@ -1,43 +1,10 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { existsSync, readFileSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-interface TabCloudAwsDefaults {
-  endpointUrl: string
-  region: string
-  clientId: string
-}
-
-function yamlSectionValueRead(yamlText: string, sectionName: string, valueName: string) {
-  const lineList = yamlText.split(/\r?\n/)
-  const sectionStart = lineList.findIndex((line) => line === `${sectionName}:`)
-  if (sectionStart < 0) return ''
-
-  for (let index = sectionStart + 1; index < lineList.length; index += 1) {
-    const line = lineList[index]
-    if (line && !line.startsWith(' ')) break
-    const match = line.match(new RegExp(`^  ${valueName}:\\s*(.*)$`))
-    if (match) return match[1].trim()
-  }
-  return ''
-}
-
-function tabCloudAwsDefaultsLoad(): TabCloudAwsDefaults {
-  const popupDir = path.dirname(fileURLToPath(import.meta.url))
-  const configGenPath = path.resolve(popupDir, '../backend-aws/config_gen.yaml')
-  if (!existsSync(configGenPath)) {
-    return { endpointUrl: '', region: '', clientId: '' }
-  }
-
-  const configGenText = readFileSync(configGenPath, 'utf8')
-  return {
-    endpointUrl: yamlSectionValueRead(configGenText, 'api', 'endpoint'),
-    region: yamlSectionValueRead(configGenText, 'cognito', 'region'),
-    clientId: yamlSectionValueRead(configGenText, 'cognito', 'app_client_id')
-  }
-}
+// what the build knows of the cloud it was made for (the address of the backend service subsystem
+// the tab cloud is registered at): read by ../scripts/tab-cloud-defaults.mjs, which the build of a
+// plugin's background part uses too, so both hold the same address
+// @ts-expect-error a plain script of the project, without types
+import { tabCloudDefaultsLoad } from '../scripts/tab-cloud-defaults.mjs'
 
 function extensionDevPagePlugin(): Plugin {
   return {
@@ -59,7 +26,12 @@ function extensionDevPagePlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), extensionDevPagePlugin()],
   define: {
-    __TAB_CLOUD_AWS_DEFAULTS__: JSON.stringify(tabCloudAwsDefaultsLoad())
+    __TAB_CLOUD_DEFAULTS__: JSON.stringify(tabCloudDefaultsLoad())
+  },
+  // the popup part of a plugin lies outside this folder (../plugin/*/popup) and is bundled with the
+  // popup: what it imports by name is the popup's own copy, never a second one found from there
+  resolve: {
+    dedupe: ['react', 'react-dom', 'mobx', 'mobx-react-lite', '@wwf971/react-comp-misc', '@wwf971/tab-manage-frontend-common', 'lucide-react']
   },
   base: './',
   server: {

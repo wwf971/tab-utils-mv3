@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Tab Utils",
-    "version": "1.5",
+    "version": "1.12",
     "description": "Integrates several useful tab management utilities that make browsing experience smoother.",
     "permissions": [
         "tabs",
@@ -10,8 +10,16 @@
         "contextMenus",
         "alarms",
         "tabGroups",
+        "bookmarks",
         "unlimitedStorage",
         "clipboardWrite"
+    ],
+    "optional_permissions": [
+        "scripting",
+        "downloads"
+    ],
+    "optional_host_permissions": [
+        "<all_urls>"
     ],
     "action": {
         "default_popup": "popup/build/index.html",
@@ -30,6 +38,9 @@
             "background/snapshot-capture.js",
             "background/recovery.js",
             "background/snapshot-main.js",
+            "background/plugin-host.js",
+            "plugin/page-capture/build/background.js",
+            "plugin/page-extract/build/background.js",
             "background.js"
         ],
         "service_worker": "background.js"
@@ -39,7 +50,11 @@
             "id": "tab-utils@wwf971",
             "data_collection_permissions": {
                 "required": [
-                    "browsingActivity"
+                    "browsingActivity",
+                    "bookmarksInfo"
+                ],
+                "optional": [
+                    "websiteContent"
                 ]
             }
         }
@@ -73,6 +88,12 @@
                 "default": "Ctrl+D"
             },
             "description": "duplicate current tab"
+        },
+        "page_capture": {
+            "description": "extract current page as single HTML"
+        },
+        "page_extract": {
+            "description": "extract current page as Markdown"
         }
     }
 }

@@ -23,7 +23,8 @@ import { useResultsHeightFit } from './popupHeightFit'
 import {
   getSearchFieldText,
   handleSearchFieldKeyDown,
-  handleSearchFieldPaste
+  handleSearchFieldPaste,
+  useSearchFieldText
 } from './searchFieldPlain'
 import './SearchPanel.css'
 
@@ -67,9 +68,11 @@ export const SearchPanel = observer(function SearchPanel({
   store: PopupStore
 }) {
   const resultsRef = useRef<HTMLDivElement>(null)
+  const fieldRef = useRef<HTMLDivElement>(null)
   const [tabRowMenu, setTabRowMenu] = useState<TabRowMenuState | null>(null)
   const [windowRowMenu, setWindowRowMenu] = useState<WindowRowMenuState | null>(null)
   const search = store.tabSearch
+  useSearchFieldText(fieldRef, search.textInput)
   const contextSingle = search.contextSingle
   const isContextMode = search.isContextMode
   const isActionBusy = (
@@ -105,7 +108,12 @@ export const SearchPanel = observer(function SearchPanel({
     search.isVisibleSelectedCurrentActive
   )
 
-  const resultsHeightPx = useResultsHeightFit(resultsRef, isWindowsMode)
+  const isLoadMoreShown = !isWindowsMode && !isCurrentMode && !isContextMode && search.isMore
+  const resultsHeightPx = useResultsHeightFit(
+    resultsRef,
+    !isCurrentMode,
+    `${store.searchWorkspaceMode} ${isLoadMoreShown}`
+  )
 
   const getTabRowEl = (tabSourceId: number) => (
     resultsRef.current?.querySelector(`[data-row-id="${tabSourceId}"]`) as HTMLElement | null
@@ -250,6 +258,7 @@ export const SearchPanel = observer(function SearchPanel({
   return (
     <div className="tab-search-panel">
       <div
+        ref={fieldRef}
         className={`tab-search-field ${search.textInput ? '' : 'tab-search-field-empty'}`}
         // display:none instead of unmounting: the contentEditable field is
         // uncontrolled, so unmounting would lose the entered search text.
@@ -457,8 +466,8 @@ export const SearchPanel = observer(function SearchPanel({
             isSidebarVisible: isWindowView,
             isTabCloseVisible: true,
             isStatusBarVisible: false,
-            bodyHeight: 260,
-            sidebarHeightPx: 260
+            bodyHeight: resultsHeightPx ?? 260,
+            sidebarHeightPx: resultsHeightPx ?? 260
           }}
           onEvent={(eventType, eventData) => {
             if (eventType === 'windowSourceIdSelectedChange') {
@@ -504,10 +513,10 @@ export const SearchPanel = observer(function SearchPanel({
         />
       </div>
       )}
-      {!isWindowsMode && !isCurrentMode && !isContextMode && search.isMore ? (
+      {isLoadMoreShown ? (
         <button
           type="button"
-          className="tab-search-load-more"
+          className="control-bar-button tab-search-load-more"
           disabled={isActionBusy}
           onClick={() => search.loadMore()}
         >
@@ -738,12 +747,12 @@ function getTabRowMenuItems(
     },
     {
       id: 'upload-selected-to-remote',
-      label: `Upload selected tab(s) to remote (${tabsSelected.length})`,
+      label: `Upload selected tab(s) to remote (${remote.isLoggedIn ? tabsSelected.length : 'sign in first: Common tab'})`,
       isDisabled: tabsSelected.length === 0 || !remote.isLoggedIn
     },
     {
       id: 'upload-window-to-remote',
-      label: 'Upload this window to remote',
+      label: `Upload this window to remote${remote.isLoggedIn ? '' : ' (sign in first: Common tab)'}`,
       isDisabled: !remote.isLoggedIn
     }
   )

@@ -23,6 +23,9 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
   const isBusy = panel.isApplying
   const progress = remote.uploadProgress
   const countToUpload = panel.tabList.filter((tab) => tab.status !== 'success').length
+  // options the plugins that are on add (doc/plugin.md): the first one checked takes the upload
+  const pluginOptionList = store.plugin.uploadOptionList
+  const pluginOptionChecked = pluginOptionList.find((option) => option.isChecked) ?? null
 
   const rows = panel.tabList.map((tab) => ({
     id: String(tab.tabSourceId),
@@ -61,7 +64,7 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
             store={remote}
             selectorId="upload-target"
             windowIdSelected={panel.windowIdSelected}
-            emptyText="default remote window"
+            emptyText="a new window of the cloud"
             isDisabled={isBusy}
             onEvent={(eventType, eventData) => {
               if (eventType === 'windowPick') {
@@ -114,6 +117,26 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
           </span>
         </div>
 
+        {pluginOptionList.map((option) => (
+          <div
+            key={`${option.pluginId}:${option.id}`}
+            className={`remote-upload-option ${isBusy || option.whyNot ? 'remote-upload-option-disabled' : ''}`}
+            title={option.whyNot}
+            onClick={() => {
+              if (!isBusy && !option.whyNot) store.plugin.uploadOptionCheck(option.pluginId, !option.isChecked)
+            }}
+          >
+            <span className={`tab-bring-check ${option.isChecked ? 'tab-bring-check-checked' : ''}`}>
+              {option.isChecked ? (
+                <svg viewBox="0 0 10 10" aria-hidden="true">
+                  <path d="M1.5 5.5L4 8L8.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : null}
+            </span>
+            <span className="remote-upload-option-label">{option.labelText}</span>
+          </div>
+        ))}
+
         {progress !== null && (isBusy || progress.countDone > 0) ? (
           <div className="remote-upload-progress">
             {isBusy
@@ -139,7 +162,7 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
             config={{
               bodyHeight: 140,
               colSizeById: {
-                tab: { width: 560, minWidth: 140, resizable: false }
+                tab: { width: 240, minWidth: 140, resizable: false }
               },
               isLastColFilled: true,
               isListOnly: true,
@@ -158,15 +181,20 @@ export const RemoteUploadPanel = observer(function RemoteUploadPanel({
         <div className="remote-upload-actions">
           <button
             type="button"
-            className="control-bar-button"
+            className="control-bar-button control-bar-button-primary"
             disabled={isBusy || countToUpload === 0}
-            onClick={() => void store.applyRemoteUpload()}
+            onClick={() => {
+              if (pluginOptionChecked) void store.applyRemoteUploadByPlugin(pluginOptionChecked.pluginId)
+              else void store.applyRemoteUpload()
+            }}
           >
             {isBusy
               ? 'Uploading...'
-              : countToUpload < panel.tabList.length
-                ? `Retry Failed (${countToUpload})`
-                : `Upload (${countToUpload})`}
+              : pluginOptionChecked
+                ? pluginOptionChecked.buttonText(countToUpload)
+                : countToUpload < panel.tabList.length
+                  ? `Retry Failed (${countToUpload})`
+                  : `Upload (${countToUpload})`}
           </button>
           {isBusy ? (
             <button

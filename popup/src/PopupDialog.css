@@ -15,7 +15,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: 48px 8px 8px;
-  background: rgba(17, 24, 39, 0.35);
+  background: var(--tu-backdrop);
 }
 
 .popup-dialog {
@@ -29,11 +29,12 @@
   max-height: 100%;
   overflow: auto;
   overscroll-behavior-y: contain;
-  padding: 9px 12px 10px;
-  border: 1px solid #94a3b8;
-  border-radius: 2px;
-  background: #f8fafc;
-  color: #1f2937;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--tu-line);
+  border-radius: 10px;
+  background: var(--tu-surface);
+  box-shadow: var(--tu-shadow-popup);
+  color: var(--tu-text);
   font-size: 12px;
   line-height: 17px;
 }
@@ -47,20 +48,20 @@
   align-items: center;
   gap: 6px;
   /* the height of a button, so a button appearing in it moves nothing */
-  min-height: 24px;
-  font-size: 12px;
-  font-weight: 600;
+  min-height: var(--tu-control-height);
+  font-size: 13px;
+  font-weight: 650;
 }
 
 /* A small mark beside the title, e.g. "built-in" */
 .popup-dialog-mark {
-  padding: 0 4px;
-  border: 1px solid #cbd5e1;
-  border-radius: 2px;
-  color: #475569;
-  background: #ffffff;
-  font-size: 10px;
-  font-weight: 400;
+  padding: 0 5px;
+  border: 1px solid var(--tu-line);
+  border-radius: var(--tu-radius-small);
+  color: var(--tu-text-soft);
+  background: var(--tu-surface-soft);
+  font-size: 10.5px;
+  font-weight: 500;
   line-height: 15px;
 }
 
@@ -70,7 +71,7 @@
 }
 
 .popup-dialog-text {
-  color: #475569;
+  color: var(--tu-text-soft);
 }
 
 /* Label column, then the field or value column. A message under a field
@@ -83,35 +84,31 @@
 }
 
 .popup-dialog-label {
-  color: #374151;
+  color: var(--tu-text);
 }
 
 .popup-dialog-input {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 26px;
-  padding: 3px 6px;
-  border: 1px solid #cbd5e1;
-  border-radius: 1px;
-  color: #1f2937;
-  background: #ffffff;
+  height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  color: var(--tu-text);
+  background: var(--tu-surface);
   font: inherit;
   font-size: 12px;
   outline: none;
 }
 
-.popup-dialog-input:focus {
-  border-color: #60a5fa;
-}
-
 .popup-dialog-input::placeholder {
-  color: #9aa0a6;
+  color: var(--tu-text-faint);
 }
 
 .popup-dialog-input-error,
 .popup-dialog-input-error:focus {
-  border-color: #f87171;
+  border-color: var(--tu-danger);
 }
 
 .popup-dialog-hint,
@@ -123,7 +120,7 @@
 }
 
 .popup-dialog-hint {
-  color: #64748b;
+  color: var(--tu-text-soft);
 }
 
 /* A note whose hint takes two lines keeps that height when an error of one
@@ -133,7 +130,7 @@
 }
 
 .popup-dialog-error {
-  color: #a33a2b;
+  color: var(--tu-danger);
 }
 
 /* A value read from the dialog's state stands at the right of its row. */
@@ -145,15 +142,16 @@
 }
 
 .popup-dialog-value-muted {
-  color: #64748b;
+  color: var(--tu-text-soft);
 }
 
 .popup-dialog-value-error {
-  color: #a33a2b;
+  color: var(--tu-danger);
 }
 
 .popup-dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 6px;
+  margin-top: 2px;
 }

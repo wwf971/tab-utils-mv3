@@ -4,12 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "pnpm --dir popup dev",
-    "test": "node --test test/*.test.mjs",
-    "build": "pnpm build:popup && pnpm package:chrome && pnpm package:firefox",
+    "test": "node --test test/*.test.mjs plugin/*/test/*.test.mjs",
+    "build": "pnpm build:plugin && pnpm build:popup && pnpm package:chrome && pnpm package:firefox",
     "build:popup": "pnpm --dir popup exec vite build",
-    "build:chrome": "pnpm build:popup && pnpm package:chrome",
-    "build:firefox": "pnpm build:popup && pnpm package:firefox",
+    "build:plugin": "node plugin/page-capture/build.mjs && node plugin/page-extract/build.mjs",
+    "plugin:install": "pnpm --dir plugin/page-capture install --ignore-workspace --frozen-lockfile && pnpm --dir plugin/page-extract install --ignore-workspace --frozen-lockfile && pnpm --dir extract install --ignore-workspace --frozen-lockfile",
+    "build:chrome": "pnpm build:plugin && pnpm build:popup && pnpm package:chrome",
+    "build:firefox": "pnpm build:plugin && pnpm build:popup && pnpm package:firefox",
     "package:chrome": "node scripts/package-extension.mjs chrome",
-    "package:firefox": "node scripts/package-extension.mjs firefox"
+    "package:firefox": "node scripts/package-extension.mjs firefox",
+    "package:test": "BUILD_VARIANT=test BUILD_PLUGIN_PERMISSION_REQUIRED=true node scripts/package-extension.mjs chrome",
+    "test:popup": "pnpm build:plugin && pnpm build:popup && pnpm package:test && node popup/test-browser/shell.test.cjs",
+    "test:capture": "pnpm build:plugin && pnpm build:popup && pnpm package:test && node plugin/page-capture/test-browser/capture.test.cjs",
+    "test:whole": "pnpm build:plugin && pnpm build:popup && pnpm package:test && node plugin/page-capture/test-browser/whole.test.cjs",
+    "test:capture-popup": "pnpm build:plugin && pnpm build:popup && pnpm package:test && node plugin/page-capture/test-browser/popup.test.cjs",
+    "test:extract": "pnpm build:plugin && pnpm build:popup && pnpm package:test && node plugin/page-extract/test-browser/extract.test.cjs && node plugin/page-extract/test-browser/remove.test.cjs"
   }
 }

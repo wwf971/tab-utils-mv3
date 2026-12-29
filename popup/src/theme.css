@@ -1,0 +1,785 @@
+/* The look of the popup. One place for what every panel shares:
+
+     1. the values: colours, corner radii, the height of a control (--tu-*)
+     2. the shell: head, tab row, the content area that scrolls
+     3. the settings groups of the config panel
+     4. the shared controls of the libraries, dressed in the values
+     5. scrollbars
+
+   A panel's own stylesheet names these values and keeps to what is its own. The stylesheet is
+   loaded last (main.tsx), so a rule here stands over the library's rule of the same weight.
+   The class names of the config panel are CSS modules of the library (_configGroup_x_y): they
+   are matched by the part that stays ([class*="configGroup_"]). */
+
+/* ---------------------------------------------------------------- 1. the values */
+
+:root {
+  --tu-surface: #ffffff;
+  --tu-surface-soft: #f6f7f9;
+  --tu-surface-sunk: #eceff3;
+  --tu-line: #e4e7ec;
+  --tu-line-strong: #cfd5dd;
+  --tu-text: #1b2332;
+  --tu-text-soft: #566176;
+  --tu-text-faint: #8a94a6;
+  --tu-accent: #2f6bea;
+  --tu-accent-strong: #1f55cc;
+  --tu-accent-soft: #edf3fe;
+  --tu-accent-line: #bcd0f9;
+  --tu-danger: #c0392b;
+  --tu-danger-soft: #fdf2f1;
+  --tu-danger-line: #f1c6c1;
+  --tu-ok: #1a7f45;
+  --tu-ok-mark: #2fb27a;
+  --tu-warn: #a85a07;
+  --tu-row-hover: #f3f5f8;
+  --tu-row-selected: #e6effd;
+  --tu-backdrop: rgba(15, 23, 42, 0.32);
+  --tu-radius-small: 4px;
+  --tu-radius: 6px;
+  --tu-radius-large: 8px;
+  --tu-control-height: 26px;
+  --tu-table-head-height: 24px;
+  --tu-focus-ring: 0 0 0 3px rgba(47, 107, 234, 0.18);
+  --tu-shadow-popup: 0 14px 36px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* the shared controls of react-comp-misc (segmented control, switch) take their colours from
+   these; set on body, so a stylesheet of the library loaded later (with a plugin) changes nothing */
+body {
+  --shadcn-primary: var(--tu-accent);
+  --shadcn-foreground: var(--tu-text);
+  --shadcn-muted: var(--tu-surface-sunk);
+  --shadcn-muted-foreground: var(--tu-text-soft);
+  --shadcn-input: #d2d8e1;
+  --shadcn-ring: var(--tu-accent-line);
+  color: var(--tu-text);
+  accent-color: var(--tu-accent);
+}
+
+/* one face for everything: a browser gives its form controls another one */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.shadcn-theme-scaled.shadcn-theme-scaled {
+  --shadcn-radius: 7px;
+  --shadcn-text-sm: 12px;
+}
+
+/* ---------------------------------------------------------------- 2. the shell */
+
+.popup-container {
+  background: var(--tu-surface);
+  color: var(--tu-text);
+}
+
+.popup-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--tu-line);
+  background: var(--tu-surface);
+}
+
+.popup-header-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.popup-title {
+  flex: none;
+  color: var(--tu-text);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+/* what the extension is doing, as a mark beside the title: never a line of its own */
+.popup-status {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.popup-status .message-bar-root {
+  --message-bar-row-height: 24px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tu-text-soft);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.popup-status .message-bar-track {
+  gap: 7px;
+}
+
+.popup-status .message-bar-root.status-empty {
+  color: var(--tu-text-faint);
+}
+
+.popup-status .message-bar-root.status-empty .message-bar-text::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--tu-ok-mark);
+  content: "";
+}
+
+.popup-status .message-bar-root.status-success {
+  color: var(--tu-ok);
+}
+
+.popup-status .message-bar-root.status-error {
+  color: var(--tu-danger);
+}
+
+.popup-status .message-bar-root.status-loading,
+.popup-status .message-bar-root.status-info {
+  color: var(--tu-accent-strong);
+}
+
+.popup-status .message-bar-btn {
+  min-height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface);
+  color: var(--tu-text-soft);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.popup-status .message-bar-btn:hover:not(:disabled) {
+  background: var(--tu-surface-soft);
+  color: var(--tu-text);
+}
+
+.popup-header-page {
+  gap: 5px;
+}
+
+.loading {
+  color: var(--tu-text-faint);
+  font-size: 12px;
+}
+
+/* the frame of the tabs: it never scrolls, the content area in it does */
+.popup-config-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.popup-config-panel > [class*="configSubtabContainer"] {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+/* the tab row: the tabs share its width, so a plugin's tab more never pushes one out of sight */
+.popup-config-panel [class*="configSubtabBar"] {
+  flex: 0 0 auto;
+  padding: 0 8px;
+  border-bottom: 0;
+  background: var(--tu-surface);
+  box-shadow: inset 0 -1px 0 var(--tu-line);
+}
+
+/* the row of the library is as wide as its tabs and moves under the wheel; here it is as wide as
+   the popup, and the tabs share it */
+.popup-config-panel [class*="configSubtabTrack"] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.popup-config-panel button[class*="configSubtab"] {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  margin: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--tu-text-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  text-shadow: none;
+  transition: color 0.12s ease;
+}
+
+.popup-config-panel button[class*="configSubtab"]:hover {
+  background: transparent;
+  color: var(--tu-text);
+}
+
+/* the line under the tab shown */
+.popup-config-panel button[class*="configSubtab"]::after {
+  position: absolute;
+  right: 5px;
+  bottom: 0;
+  left: 5px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  content: "";
+  transition: background-color 0.12s ease;
+}
+
+.popup-config-panel button[class*="configSubtab"]:hover::after {
+  background: var(--tu-line-strong);
+}
+
+.popup-config-panel button[class*="configSubtab"][class*="active"] {
+  color: var(--tu-accent-strong);
+  /* the weight of a bold face without its width: switching tabs moves no tab */
+  text-shadow: 0.4px 0 0 currentColor;
+}
+
+.popup-config-panel button[class*="configSubtab"][class*="active"]::after {
+  background: var(--tu-accent);
+}
+
+.popup-config-panel button[class*="configSubtab"]:focus-visible {
+  outline: none;
+  background: var(--tu-accent-soft);
+}
+
+html.view-page .popup-header {
+  padding: 0 18px;
+}
+
+html.view-page .popup-config-panel [class*="configSubtabBar"] {
+  /* the words of the first tab start where the head and the content start */
+  padding: 0 4px;
+}
+
+html.view-page .popup-config-panel button[class*="configSubtab"] {
+  flex: 0 0 auto;
+  padding: 0 14px;
+}
+
+/* the content of the tab shown: the one box of the popup that scrolls. Its scrollbar has a place
+   of its own (8px, kept while nothing scrolls), so the room at the right equals the room at the
+   left: 4px + 8px = 12px */
+.popup-config-panel [class*="configSubtabContent"] {
+  padding: 10px 4px 12px 12px;
+  background: var(--tu-surface);
+  overscroll-behavior-y: contain;
+}
+
+html.view-page .popup-config-panel [class*="configSubtabContent"] {
+  padding: 12px 10px 14px 18px;
+}
+
+/* ---------------------------------------------------------------- 3. the settings groups */
+
+.popup-config-panel [class*="configList"] {
+  gap: 8px;
+}
+
+.popup-config-panel [class*="configGroup_"] {
+  margin-bottom: 6px;
+}
+
+.popup-config-panel [class*="configGroup_"]:last-child {
+  margin-bottom: 0;
+}
+
+.popup-config-panel [class*="configGroupTitle"] {
+  margin: 0 0 6px 1px;
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 18px;
+}
+
+/* a tab that is one workspace: its name stands on the tab, not once more over the workspace */
+.popup-config-panel [class*="configGroup_"]:has(> [class*="configGroupItemsNoFrame"]) > [class*="configGroupTitle"] {
+  display: none;
+}
+
+.popup-config-panel [class*="configGroupDescription"] {
+  margin: -3px 0 6px 1px;
+  color: var(--tu-text-soft);
+}
+
+.popup-config-panel [class*="configGroupItems_"] {
+  border-color: var(--tu-line);
+  border-radius: var(--tu-radius-large);
+}
+
+.popup-config-panel [class*="configItem_"] {
+  gap: 12px;
+  padding: 8px 12px;
+  border-color: var(--tu-line);
+  border-radius: var(--tu-radius-large);
+  transition: none;
+}
+
+/* a row of settings is not pressed: it does not answer the pointer */
+.popup-config-panel [class*="configItem_"]:hover {
+  border-color: var(--tu-line);
+  background: var(--tu-surface);
+  box-shadow: none;
+}
+
+.popup-config-panel [class*="configGroupItem_"],
+.popup-config-panel [class*="configGroupItem_"]:hover {
+  border-color: transparent;
+  border-radius: 0;
+}
+
+.popup-config-panel [class*="configGroupItem_"]:not(:last-child)::after {
+  right: 12px;
+  left: 12px;
+  background: var(--tu-line);
+}
+
+/* a panel of its own in the place of a row: no frame around it, no room taken from it */
+.popup-config-panel [class*="configItemFullWidth"],
+.popup-config-panel [class*="configItemFullWidth"]:hover {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* in a framed group it keeps the room of a row, so its words start where the labels start */
+.popup-config-panel [class*="configGroupItems_"] > [class*="configItemFullWidth"],
+.popup-config-panel [class*="configGroupItems_"] > [class*="configItemFullWidth"]:hover {
+  padding: 9px 12px;
+}
+
+.popup-config-panel [class*="configLabel"] {
+  margin-bottom: 1px;
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.popup-config-panel [class*="configDescription"] {
+  color: var(--tu-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* what a setting is goes on to a second line; the library keeps it on one and cuts it */
+.popup-config-panel [class*="configInfo_"] [class*="configHorizontalTrack"] {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.popup-config-panel [class*="configInfoTrack"] {
+  min-width: 0;
+}
+
+.popup-config-panel [class*="configInput"],
+.popup-config-panel [class*="configSelect"] {
+  min-height: var(--tu-control-height);
+  padding: 3px 8px;
+  border-color: var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  color: var(--tu-text);
+  font-size: 12px;
+}
+
+.popup-config-panel [class*="configInput"]:focus,
+.popup-config-panel [class*="configSelect"]:focus {
+  border-color: var(--tu-accent);
+  box-shadow: var(--tu-focus-ring);
+}
+
+/* ---------------------------------------------------------------- 4. the shared controls */
+
+/* one of several: the track sunk, the choice raised on it */
+.segmented-control-track {
+  height: 28px;
+}
+
+.segmented-control-segment {
+  padding: 0 10px;
+  color: var(--tu-text-soft);
+  line-height: 16px;
+}
+
+.segmented-control-segment.is-selected,
+.segmented-control-segment:hover {
+  color: var(--tu-text);
+}
+
+.segmented-control-highlight {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14), 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+}
+
+/* a number: its two steps and the value between */
+.num-value-root {
+  color: var(--tu-text);
+  font-family: inherit;
+}
+
+.num-value-step-button {
+  width: 22px;
+  min-height: 22px;
+  border-radius: 5px;
+  background: var(--tu-surface-sunk);
+  color: var(--tu-text-soft);
+}
+
+.num-value-step-button:hover {
+  background: #dfe4ea;
+  color: var(--tu-text);
+}
+
+.num-value-editable {
+  min-height: 22px;
+  color: var(--tu-text);
+}
+
+.num-value-editable.is-editing {
+  border-bottom-color: var(--tu-accent);
+  background: var(--tu-surface-soft);
+}
+
+.num-value-unit {
+  color: var(--tu-text-faint);
+}
+
+/* several of several (the fields a search looks in, the counts of the badge): a chip each, its
+   box filled while it is on. The box is there in both states, so pressing moves nothing. */
+.popup-chip-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.popup-chip {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface);
+  color: var(--tu-text-soft);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.popup-chip::before {
+  box-sizing: border-box;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #aab3c0;
+  border-radius: 3px;
+  background: var(--tu-surface) center / 9px 9px no-repeat;
+  content: "";
+}
+
+.popup-chip:hover:not(:disabled) {
+  border-color: #b3bcc8;
+  color: var(--tu-text);
+}
+
+.popup-chip-on {
+  border-color: var(--tu-accent-line);
+  background: var(--tu-accent-soft);
+  color: var(--tu-accent-strong);
+}
+
+.popup-chip-on::before {
+  border-color: var(--tu-accent);
+  background-color: var(--tu-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.popup-chip-on:hover:not(:disabled) {
+  border-color: var(--tu-accent);
+  color: var(--tu-accent-strong);
+}
+
+.popup-chip:focus-visible {
+  outline: none;
+  border-color: var(--tu-accent);
+  box-shadow: var(--tu-focus-ring);
+}
+
+.popup-chip:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* a table of rows (snapshots, rules, the tabs of the cloud): a light head, fine lines between
+   the rows, the row chosen tinted as a whole (never a bar at its edge) */
+.folder-view-container {
+  border-color: var(--tu-line);
+  border-radius: var(--tu-radius);
+}
+
+.folder-header {
+  box-sizing: border-box;
+  height: var(--tu-table-head-height);
+  border-bottom-color: var(--tu-line);
+  background: var(--tu-surface-soft);
+  color: var(--tu-text-soft);
+  font-size: 12px;
+}
+
+/* the head goes on over the place kept for the scrollbar, where no cell stands (:where: a list
+   that hides its head says so with a rule of its own) */
+.folder-view-switcher-content:where(.has-body-height:has(.folder-header)) {
+  background: linear-gradient(
+    var(--tu-surface-soft) calc(var(--tu-table-head-height) - 1px),
+    var(--tu-line) 0 var(--tu-table-head-height),
+    transparent 0
+  );
+}
+
+.folder-header-cell {
+  border-right-color: var(--tu-line);
+}
+
+.folder-body {
+  font-size: 12px;
+}
+
+.folder-body-row {
+  border-right-color: transparent;
+  border-bottom-color: #eef0f3;
+}
+
+.folder-body-cell {
+  border-right-color: transparent;
+}
+
+.folder-body-row:hover,
+.folder-body.selection-none .folder-body-row:hover {
+  background: var(--tu-row-hover);
+}
+
+.folder-body-row.selected {
+  background: var(--tu-row-selected);
+}
+
+.folder-body-row.selected:hover {
+  background: #dbe8fc;
+}
+
+.folder-body.selection-multiple .folder-body-row:hover::before,
+.folder-body.selection-multiple .folder-body-row.selected::before {
+  content: none;
+}
+
+.folder-statusbar {
+  border-top-color: var(--tu-line);
+  background: var(--tu-surface-soft);
+  color: var(--tu-text-faint);
+  font-size: 11.5px;
+}
+
+/* a table of names and values edited by rows (the cleaning policy, the options of the engine):
+   its buttons are the popup's one button (frontend-common ControlBar.css) */
+.metadata-kv-actions {
+  align-items: center;
+  gap: 4px;
+}
+
+.metadata-kv-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tu-control-height);
+  padding: 0 9px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface);
+  color: var(--tu-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.metadata-kv-btn:hover:not(:disabled) {
+  border-color: #b3bcc8;
+  background: var(--tu-surface-soft);
+}
+
+.metadata-kv-btn.danger {
+  border-color: var(--tu-danger-line);
+  background: var(--tu-surface);
+  color: var(--tu-danger);
+}
+
+.metadata-kv-btn.danger:hover:not(:disabled) {
+  border-color: #e6a59e;
+  background: var(--tu-danger-soft);
+}
+
+.metadata-kv-btn:disabled {
+  border-color: var(--tu-line);
+  color: #a9b1bd;
+  opacity: 1;
+}
+
+.metadata-kv-btn.danger:disabled {
+  border-color: #f5e3e0;
+  color: #dfb4ae;
+}
+
+.metadata-kv-header {
+  border-color: var(--tu-line);
+  border-radius: var(--tu-radius) var(--tu-radius) 0 0;
+  background: var(--tu-surface-soft);
+  color: var(--tu-text-soft);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.metadata-kv-header-key {
+  border-right-color: var(--tu-line);
+}
+
+.keyvalues-container {
+  border-color: var(--tu-line);
+  border-radius: var(--tu-radius);
+}
+
+.metadata-kv-header + .metadata-kv-table .keyvalues-container {
+  border-radius: 0 0 var(--tu-radius) var(--tu-radius);
+}
+
+.keyvalues-list {
+  font-size: 12px;
+}
+
+.keyvalues-row {
+  border-bottom-color: #eef0f3;
+}
+
+.keyvalues-row.show-divider::after {
+  background: #eef0f3;
+}
+
+/* a panel over the popup (a dialog, the settings of the cloud, a list that drops down): raised
+   from what it covers by its shadow, not by a dark line */
+.remote-settings-panel,
+.remote-login-popup,
+.remote-upload-panel,
+.tab-bring-panel,
+.recovery-event-popup {
+  border: 1px solid var(--tu-line);
+  border-radius: 10px;
+  background: var(--tu-surface);
+  box-shadow: var(--tu-shadow-popup);
+}
+
+.remote-tag-select-dropdown,
+.remote-window-select-dropdown {
+  border: 1px solid var(--tu-line);
+  border-radius: var(--tu-radius-large);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+}
+
+/* a list with nothing in it: said in the middle of the place the rows will take */
+.popup-empty {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 24px;
+  border: 1px dashed var(--tu-line-strong);
+  border-radius: var(--tu-radius-large);
+  color: var(--tu-text-soft);
+  font-size: 12px;
+  line-height: 17px;
+  text-align: center;
+}
+
+.popup-empty-title {
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* a text field of a form or a dialog */
+.popup-dialog-input,
+.remote-login-input {
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.popup-dialog-input:focus,
+.remote-login-input:focus {
+  border-color: var(--tu-accent);
+  box-shadow: var(--tu-focus-ring);
+}
+
+/* ---------------------------------------------------------------- 5. scrollbars */
+
+/* thin, without a track: a scrollbar takes 8px wherever it stands */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-color: #cbd1da;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a9b2bf;
+}
+
+/* a browser without the rules above (Firefox) */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd1da transparent;
+  }
+}

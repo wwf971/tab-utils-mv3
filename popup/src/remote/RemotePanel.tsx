@@ -4,7 +4,7 @@ import {
   FileIcon,
   FolderView,
   MenuComp,
-  SettingIcon
+  SegmentedControl
 } from '@wwf971/react-comp-misc'
 import {
   ControlBar,
@@ -12,17 +12,21 @@ import {
   TabItem,
   rowIdsSelectedAfterClick,
   type ControlBarButton,
+  type TabItemBadge,
   type TabItemStatus
 } from '@wwf971/tab-manage-frontend-common'
 import { RemoteStore, type RemoteTabItem } from './RemoteStore'
+import type { PluginStore } from '../plugin/PluginStore'
 import { RemoteWindowSelect } from './RemoteWindowSelect'
 import { RemoteTagSelect } from './RemoteTagSelect'
-import { RemoteSettingsPanel } from './RemoteSettingsPanel'
+import { SignInHint } from './SignInHint'
 import {
   getSearchFieldText,
   handleSearchFieldKeyDown,
-  handleSearchFieldPaste
+  handleSearchFieldPaste,
+  useSearchFieldText
 } from '../searchFieldPlain'
+import { useResultsHeightFit } from '../popupHeightFit'
 import './RemotePanel.css'
 
 const contextEdgeRowIdBefore = 'context-edge-before'
@@ -36,19 +40,33 @@ interface RemoteRowMenuState {
 }
 
 export const RemotePanel = observer(function RemotePanel({
-  store
+  store,
+  plugin
 }: {
   store: RemoteStore
+  // the plugins that are on add entries to the menu of a tab, and words on its row (doc/plugin.md)
+  plugin?: PluginStore
 }) {
   const resultsRef = useRef<HTMLDivElement>(null)
+  const fieldRef = useRef<HTMLDivElement>(null)
+  useSearchFieldText(fieldRef, store.textInput)
   const [rowMenu, setRowMenu] = useState<RemoteRowMenuState | null>(null)
   const context = store.context
   const isContextMode = store.isContextMode
   // running searches (including a next-page load) do not lock the result table
   const isActionBusy = store.isBusy
     && store.searchAction !== 'search' && store.searchAction !== 'searchMore'
+  const isLoadMoreShown = store.isSearchMore && !isContextMode
+  // the list goes down to the bottom of the popup, over what stands under it
+  const resultsHeightPx = useResultsHeightFit(resultsRef, true, `${store.restorePick.isOpen} ${isLoadMoreShown}`)
   const selectedCount = store.visibleSelectedIds.length
   const isSelected = selectedCount > 0
+
+  // what the cloud holds is listed when the tab is shown (once signed in)
+  const isLoggedIn = store.isLoggedIn
+  useEffect(() => {
+    if (isLoggedIn) store.show()
+  }, [store, isLoggedIn])
 
   const scrollRequestCount = context?.scrollRequestCount ?? 0
   const tabCenterId = context?.tabCenterId ?? null
@@ -145,7 +163,8 @@ export const RemotePanel = observer(function RemotePanel({
         tab: {
           ...item,
           matchText: store.textCommitted,
-          contentOffsetLeft: store.contentOffsetLeftById.get(item.id) ?? 0
+          contentOffsetLeft: store.contentOffsetLeftById.get(item.id) ?? 0,
+          badges: plugin?.remoteTabBadgeList(item.id) ?? []
         }
       }
     }))
@@ -220,51 +239,54 @@ export const RemotePanel = observer(function RemotePanel({
       }
     ]
 
+  if (!isLoggedIn) {
+    return (
+      <div className="remote-panel">
+        <SignInHint store={store} says="The tabs you keep in the cloud are listed, searched and opened here" />
+      </div>
+    )
+  }
+
   return (
     <div className="remote-panel">
       <div className="remote-panel-header">
-        <div className="remote-scope-toggle">
+        {/* which tabs of the cloud: one of two */}
+        <SegmentedControl
+          data={{
+            valueSelected: store.isTrashScope ? 'trash' : 'live',
+            segList: [
+              { value: 'live', labelText: 'Live' },
+              { value: 'trash', labelText: 'Trash' }
+            ]
+          }}
+          onEvent={(eventType: string, eventData: Record<string, unknown>) => {
+            if (eventType === 'valueSelectedChange') store.setTrashScope(eventData.valueSelected === 'trash')
+          }}
+        />
+        {/* what a search looks in: either, or both */}
+        <div className="popup-chip-row">
+          <span className="remote-field-label">Search in</span>
           <button
             type="button"
-            className={`remote-scope-button ${store.isTrashScope ? '' : 'remote-scope-button-active'}`}
-            onClick={() => store.setTrashScope(false)}
-          >
-            Live
-          </button>
-          <button
-            type="button"
-            className={`remote-scope-button ${store.isTrashScope ? 'remote-scope-button-active' : ''}`}
-            onClick={() => store.setTrashScope(true)}
-          >
-            Trash
-          </button>
-        </div>
-        <div className="remote-field-toggle">
-          <button
-            type="button"
-            className={`remote-scope-button ${store.isSearchTitle ? 'remote-scope-button-active' : ''}`}
+            className={`popup-chip${store.isSearchTitle ? ' popup-chip-on' : ''}`}
+            aria-pressed={store.isSearchTitle}
             onClick={() => store.setSearchField('title', !store.isSearchTitle)}
           >
             Title
           </button>
           <button
             type="button"
-            className={`remote-scope-button ${store.isSearchUrl ? 'remote-scope-button-active' : ''}`}
+            className={`popup-chip${store.isSearchUrl ? ' popup-chip-on' : ''}`}
+            aria-pressed={store.isSearchUrl}
             onClick={() => store.setSearchField('url', !store.isSearchUrl)}
           >
             URL
           </button>
         </div>
-        <span
-          className="remote-settings-icon"
-          title="Remote settings"
-          onClick={() => store.setSettingsOpen(true)}
-        >
-          <SettingIcon />
-        </span>
       </div>
 
       <div
+        ref={fieldRef}
         className={`tab-search-field ${store.textInput ? '' : 'tab-search-field-empty'}`}
         contentEditable={!isActionBusy}
         suppressContentEditableWarning
@@ -315,9 +337,7 @@ export const RemotePanel = observer(function RemotePanel({
       <ControlBar data={{ buttons }} />
 
       <div className={`tab-search-message tab-search-message-${store.messageStatus}`}>
-        {store.messageText || (store.isLoggedIn
-          ? 'Enter text or pick tags to search remote tabs'
-          : 'Not logged in. Open remote settings at top right')}
+        {store.messageText || 'Enter text or pick tags to search remote tabs'}
       </div>
 
       {store.restorePick.isOpen ? (
@@ -367,9 +387,9 @@ export const RemotePanel = observer(function RemotePanel({
             statusBar: { itemCount: store.items.length, messageState: null }
           }}
           config={{
-            bodyHeight: 260,
+            bodyHeight: resultsHeightPx ?? 260,
             colSizeById: {
-              tab: { width: 560, minWidth: 140, resizable: false }
+              tab: { width: 240, minWidth: 140, resizable: false }
             },
             isLastColFilled: true,
             isListOnly: true,
@@ -438,7 +458,7 @@ export const RemotePanel = observer(function RemotePanel({
         />
       </div>
 
-      {store.isSearchMore && !isContextMode ? (
+      {isLoadMoreShown ? (
         <div className="remote-search-more">
           <button
             type="button"
@@ -455,7 +475,12 @@ export const RemotePanel = observer(function RemotePanel({
 
       {rowMenu ? (
         <MenuComp
-          data={{ items: getRemoteRowMenuItems(store, rowMenu.tabId) }}
+          data={{
+            items: [
+              ...getRemoteRowMenuItems(store, rowMenu.tabId),
+              ...(plugin?.remoteTabMenuList(rowMenu.tabId) ?? []).map((entry) => ({ id: entry.id, label: entry.label }))
+            ]
+          }}
           config={{
             isOpen: true,
             posOpen: rowMenu.posOpen,
@@ -489,13 +514,12 @@ export const RemotePanel = observer(function RemotePanel({
               if (item?.id === 'restore') void store.restoreTabs(selectedIds, null)
               if (item?.id === 'restore-to') store.setRestorePickOpen(true)
               if (item?.id === 'delete-permanent') void store.deleteTabsPermanent(selectedIds)
+              plugin?.remoteTabMenuList(rowMenu.tabId).find((entry) => entry.id === item?.id)?.onClick()
               setRowMenu(null)
             }
           }}
         />
       ) : null}
-
-      {store.isSettingsOpen ? <RemoteSettingsPanel store={store} /> : null}
     </div>
   )
 })
@@ -527,7 +551,7 @@ export function RemoteTabCell({
   data,
   onEvent
 }: {
-  data?: RemoteTabItem & { matchText?: string, contentOffsetLeft?: number }
+  data?: RemoteTabItem & { matchText?: string, contentOffsetLeft?: number, badges?: TabItemBadge[] }
   onEvent?: (eventType: string, eventData: Record<string, unknown>) => unknown
 }) {
   if (!data) return null
@@ -553,7 +577,8 @@ export function RemoteTabCell({
         title: data.title || 'Untitled tab',
         url: data.url,
         matchTexts: data.matchText ? [data.matchText] : [],
-        statuses
+        statuses,
+        badges: data.badges ?? []
       }}
       config={{
         layoutMode: 'list',

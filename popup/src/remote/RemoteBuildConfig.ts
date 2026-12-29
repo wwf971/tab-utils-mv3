@@ -1,19 +1,12 @@
-// Public connection defaults embedded by popup/vite.config.ts at build time
-// from backend-aws/config_gen.yaml. They are not credentials: the user still
-// authenticates with Cognito, and may override or clear every value.
+// What the build knows of the cloud it was made for, embedded by popup/vite.config.ts from
+// backend_aws/config_gen.yaml: the address of the backend service subsystem the tab cloud is
+// registered at. Not a credential: who signs in there is asked of the subsystem (GET /status), and
+// the reader may set another address in the settings of the cloud (a backend of this machine, say).
 
-export interface RemoteAwsBuildDefaults {
+export interface RemoteBuildDefaults {
   endpointUrl: string
-  region: string
-  clientId: string
 }
 
-declare const __TAB_CLOUD_AWS_DEFAULTS__: RemoteAwsBuildDefaults
+declare const __TAB_CLOUD_DEFAULTS__: RemoteBuildDefaults
 
-export const remoteAwsBuildDefaults = __TAB_CLOUD_AWS_DEFAULTS__
-
-export const hasRemoteAwsBuildDefaults = (
-  remoteAwsBuildDefaults.endpointUrl !== ''
-  && remoteAwsBuildDefaults.region !== ''
-  && remoteAwsBuildDefaults.clientId !== ''
-)
+export const remoteBuildDefaults = __TAB_CLOUD_DEFAULTS__

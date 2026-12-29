@@ -10,11 +10,11 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
-  background: #fff;
-  padding: 2px 4px;
-  min-height: 22px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface);
+  padding: 2px 8px;
+  min-height: var(--tu-control-height);
 }
 
 .remote-window-select-tags {
@@ -31,9 +31,9 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: #eef2f7;
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
+  background: var(--tu-row-hover);
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius-small);
   padding: 0 2px 0 4px;
   font-size: 12px;
   flex: none;
@@ -51,11 +51,11 @@
   cursor: pointer;
   width: 12px;
   height: 12px;
-  color: #6b7280;
+  color: var(--tu-text-soft);
 }
 
 .remote-window-select-tag-cross:hover {
-  color: #111827;
+  color: var(--tu-text);
 }
 
 .remote-window-select-tag-cross svg {
@@ -64,7 +64,7 @@
 }
 
 .remote-window-select-empty {
-  color: #9ca3af;
+  color: var(--tu-text-faint);
   font-size: 12px;
 }
 
@@ -72,13 +72,13 @@
   display: inline-flex;
   width: 14px;
   height: 14px;
-  color: #6b7280;
+  color: var(--tu-text-soft);
   flex: none;
 }
 
 .remote-window-select-bar:hover .remote-window-select-chevron,
 .remote-window-select-chevron-open {
-  color: #1f2937;
+  color: var(--tu-text);
 }
 
 .remote-window-select-chevron svg {
@@ -92,12 +92,12 @@
   left: 0;
   right: 0;
   z-index: 30;
-  margin-top: 2px;
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
-  background: #fff;
+  margin-top: 4px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius-large);
+  background: var(--tu-surface);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  padding: 4px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -105,13 +105,13 @@
 }
 
 .remote-window-select-search {
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
-  padding: 2px 4px;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  padding: 4px 8px;
   font-size: 12px;
   line-height: 16px;
-  height: 22px;
-  max-height: 22px;
+  height: var(--tu-control-height);
+  max-height: var(--tu-control-height);
   outline: none;
   overflow: hidden;
   white-space: nowrap;
@@ -119,7 +119,7 @@
 
 .remote-window-select-search-empty::before {
   content: attr(data-placeholder);
-  color: #9ca3af;
+  color: var(--tu-text-faint);
   pointer-events: none;
 }
 
@@ -130,22 +130,22 @@
 }
 
 .remote-window-select-button {
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
-  background: #f9fafb;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: var(--tu-surface-soft);
   font-size: 11px;
   padding: 1px 6px;
   cursor: pointer;
 }
 
 .remote-window-select-button:disabled {
-  color: #9ca3af;
+  color: var(--tu-text-faint);
   cursor: default;
 }
 
 .remote-window-select-count {
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--tu-text-faint);
 }
 
 .remote-window-select-list {
@@ -159,18 +159,18 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 4px;
+  padding: 4px 6px;
   font-size: 12px;
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: var(--tu-radius-small);
 }
 
 .remote-window-select-item:hover {
-  background: #f3f4f6;
+  background: var(--tu-row-hover);
 }
 
 .remote-window-select-item-selected {
-  background: #e0edff;
+  background: var(--tu-accent-soft);
 }
 
 .remote-window-select-item-title {
@@ -182,7 +182,7 @@
 }
 
 .remote-window-select-item-info {
-  color: #9ca3af;
+  color: var(--tu-text-faint);
   font-size: 11px;
   flex: none;
 }
@@ -191,7 +191,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #9ca3af;
+  color: var(--tu-text-faint);
   font-size: 12px;
   padding: 6px 4px;
 }

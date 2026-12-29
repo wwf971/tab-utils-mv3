@@ -13,6 +13,23 @@ if (typeof importScripts === 'function' && !globalThis.TabSnapshot) {
 	);
 }
 
+// Plugins: optional parts the reader turns on or off (refer to /doc/plugin.md). A background script
+// cannot be loaded later, so each is loaded here and does nothing until the host starts it. One
+// line per plugin; a build made without one goes on without it.
+if (typeof importScripts === 'function' && !globalThis.TabUtilsPlugin) {
+	importScripts('background/plugin-host.js');
+	for (const pluginScript of [
+		'plugin/page-capture/build/background.js',
+		'plugin/page-extract/build/background.js'
+	]) {
+		try {
+			importScripts(pluginScript);
+		} catch (error) {
+			console.warn(`Plugin script ${pluginScript} is not in this build`);
+		}
+	}
+}
+
 // Tab Utils Extension - Background Service Worker
 // Provides smart tab positioning and keyboard shortcuts for tab management
 

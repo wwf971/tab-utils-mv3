@@ -140,8 +140,8 @@ export const DuplicateGroupsPanel = observer(function DuplicateGroupsPanel({
             <SpinningCircle width={20} height={20} />
           </div>
         ) : groupsView.length === 0 ? (
-          <div className="duplicate-empty" style={{ height: listHeightPx }}>
-            <div className="duplicate-empty-title">No duplicate tabs</div>
+          <div className="popup-empty" style={{ height: listHeightPx }}>
+            <div className="popup-empty-title">No duplicate tabs</div>
             <div>
               No two {store.scope === 'window' ? 'tabs of this window' : 'open tabs'} have
               {' '}{getEmptySameText(check.matchMode)}.
