@@ -1,0 +1,264 @@
+/* The parts of the plugin Page Capture in the tab Extract of the popup, and the page a single HTML
+   file is read in.
+   Buttons, checks, dialogs, message lines and tables are the popup's shared ones
+   (control-bar-button, control-bar-check, popup-dialog-*, tab-search-message-*, FolderView):
+   only what is the tab's own is here. */
+
+.capture-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  /* the whole width of the tab: a panel as wide as its words would end where they end */
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--tu-text);
+}
+
+.capture-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--tu-control-height);
+}
+
+.capture-label {
+  flex: 0 0 76px;
+  color: var(--tu-text-soft);
+}
+
+.capture-source {
+  min-height: 34px;
+  padding-left: 84px;
+}
+
+/* the tables of the tab are in the look of the snapshot list (frontend-common): no room around */
+.capture-panel .snapshot-list {
+  padding: 0;
+}
+
+.capture-source-count {
+  overflow: hidden;
+  color: var(--tu-text);
+  line-height: 34px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capture-empty {
+  color: var(--tu-text-soft);
+  line-height: 34px;
+}
+
+.capture-check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-width: 0;
+}
+
+.capture-message {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capture-section-title {
+  margin-top: 5px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tu-line);
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.capture-job-detail {
+  min-height: 34px;
+  max-height: 34px;
+  overflow: hidden;
+  color: var(--tu-text-soft);
+  font-size: 11px;
+  line-height: 17px;
+  user-select: text;
+}
+
+.capture-note {
+  color: var(--tu-text-soft);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+.capture-error {
+  color: var(--tu-danger);
+}
+
+/* a chosen thing that a press changes or drops: the tab a capture is of, the tab the list shows */
+.capture-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 260px;
+  height: 24px;
+  overflow: hidden;
+  padding: 0 9px;
+  border: 1px solid var(--tu-accent-line);
+  border-radius: 12px;
+  background: var(--tu-accent-soft);
+  color: var(--tu-accent-strong);
+  font: inherit;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.capture-chip:hover {
+  border-color: var(--tu-accent);
+}
+
+.capture-filter {
+  flex: 1 1 160px;
+  height: var(--tu-control-height);
+}
+
+.capture-link,
+.capture-link-button {
+  color: var(--tu-accent-strong);
+  text-decoration: underline;
+}
+
+.capture-link-button {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.capture-form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* a list of names and values edited by rows (NameValueRows) */
+.capture-rows {
+  min-width: 0;
+}
+
+/* a label of a form row that stands beside something taller than a field: at its top */
+.capture-label-top {
+  align-self: start;
+  padding-top: 5px;
+}
+
+.capture-input-dirty,
+.capture-input-dirty:focus {
+  border-color: #f59e0b;
+}
+
+.capture-test-text {
+  min-height: 34px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* the endpoint dialog is tall: it starts nearer the top of the popup */
+.capture-endpoint-backdrop {
+  padding-top: 8px;
+}
+
+.capture-option-panel {
+  gap: 4px;
+}
+
+.capture-option-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.capture-option-check {
+  align-self: flex-start;
+  color: var(--tu-text);
+  font-size: 12px;
+}
+
+.capture-option-form {
+  grid-template-columns: 78px minmax(0, 1fr);
+}
+
+/* ------------------------------------------------------------------ the page a capture is read in */
+
+.capture-viewer {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background: var(--tu-surface);
+  color: var(--tu-text);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.capture-viewer-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--tu-line-strong);
+  background: var(--tu-surface-soft);
+}
+
+.capture-viewer-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.capture-viewer-title {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capture-viewer-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--tu-text-soft);
+  font-size: 11px;
+  user-select: text;
+}
+
+.capture-viewer-facts .capture-link {
+  max-width: 480px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capture-viewer-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.capture-viewer-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--tu-surface);
+}
+
+.capture-viewer-wait {
+  padding: 24px 12px;
+  color: var(--tu-text-soft);
+}

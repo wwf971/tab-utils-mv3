@@ -1,0 +1,81 @@
+/* The Plugins group of the Common tab. Refer to PluginListPanel.tsx. */
+
+.plugin-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.plugin-list-empty {
+  color: var(--tu-text-soft);
+  font-size: 12px;
+}
+
+/* one plugin: its name and its switch on a line, then what it is */
+.plugin-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.plugin-list-item + .plugin-list-item {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--tu-line);
+}
+
+.plugin-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.plugin-list-name {
+  color: var(--tu-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* where a plugin that is on is found: the way to its tab, beside its name */
+.plugin-list-tab {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tu-accent-strong);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.plugin-list-tab:hover {
+  text-decoration: underline;
+}
+
+/* the switch stands at the right end of the head */
+.plugin-list-head > span:last-child {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.plugin-list-says {
+  color: var(--tu-text-soft);
+}
+
+.plugin-list-note {
+  color: var(--tu-text-faint);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+.plugin-list-note-error {
+  color: var(--tu-danger);
+}
+
+.plugin-list-message {
+  min-height: 17px;
+  margin-top: 6px;
+}

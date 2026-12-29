@@ -1,0 +1,15 @@
+{
+  "name": "tab-utils-plugin-page-capture",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Page Capture plugin of Tab Utils. The ONE place that names the capture engine it bundles (single-file-core, AGPL-3.0-or-later), at an exact version.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "single-file-core": "1.33.2"
+  }
+}
