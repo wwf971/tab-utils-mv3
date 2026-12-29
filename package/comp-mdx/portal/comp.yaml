@@ -1,0 +1,8 @@
+# The portal of the package tab-utils (../../doc/README.md; @react-doc/main/doc_page_impl_portal.md): a
+# component rendered by the host of a portal in the placement portal, in the whole window, never written
+# as a block. The type tab-utils.cloud declares it (../../type.yaml: portalList).
+compList:
+  # what the account keeps at the tab cloud: windows of tabs and their trash, tags, bookmark trees, snapshots
+  - tagName: TabUtilsConsolePortal
+    entry: ./portal-comp.js
+    export: TabUtilsConsolePortalDefine

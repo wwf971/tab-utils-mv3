@@ -1,0 +1,23 @@
+# The types of the package "tab-utils" (@react-doc/main/doc_page_impl_type.md).
+#
+# tab-utils.cloud: what an account has at the tab cloud its doc page relies on: its windows of tabs
+# (and their trash), its tags, its bookmark trees, its snapshots of the browser. The object keeps
+# nothing of the cloud: where the cloud is asked is said by the doc page (.doc-page/service.yaml: a
+# backend, and that the page relies on the service template), and every account that opens the page
+# has a cloud of its own there (doc/README.md).
+typeList:
+  - id: tab-utils.cloud
+    label: Tab Utils
+    description: "what an account keeps at the tab cloud of Tab Utils: windows of tabs and their trash, tags, bookmark trees, snapshots of the browser"
+    icon: app-window
+    partitionList:
+      - { id: main, label: Main, isDefault: true }
+    # the object in the whole window (@react-doc/main/doc_page_impl_portal.md)
+    portalList:
+      # everything the cloud keeps, shown and changed (doc/README.md#the-console)
+      - id: console
+        label: Console
+        description: "the windows of tabs kept at the cloud (and their trash), the tags, the bookmark trees and the snapshots of the browser; searched by any part of their words"
+        color: "#2563eb"
+        comp: TabUtilsConsolePortal
+        deviceList: [browser, desktop]

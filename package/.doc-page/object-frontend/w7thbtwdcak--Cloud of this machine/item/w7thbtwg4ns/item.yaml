@@ -1,0 +1,25 @@
+itemId: w7thbtwg4ns
+name: ""
+lang: yaml
+contentType: text/yaml
+fileExt: yaml
+owner:
+  ref: frontend:w7thbtwdcak
+  role: entry
+versionIdHead: w7thbtwg2ro
+isDeleted: false
+isLocked: false
+timeCreated: 20261216_01010248+09
+versionList:
+  - versionId: w7thbtwg2ro
+    versionIdPrevList: []
+    time: 20261216_01010248+09
+    note: the entry of the frontend object Cloud of this machine
+    size: 210
+    hash: c7bf5b2cac097eb8bd217265a38949d29a83dc19
+    isLocked: false
+    dependencyList: []
+eventList:
+  - eventType: create
+    time: 20261216_01010248+09
+    versionId: w7thbtwg2ro

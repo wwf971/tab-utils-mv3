@@ -1,0 +1,9 @@
+{
+  "name": "tab-utils",
+  "private": true,
+  "type": "module",
+  "description": "A react-doc package (doc-package.yaml is its config); this file marks its .js modules as ES modules for node.",
+  "scripts": {
+    "test": "node --test comp-mdx/console/*.test.js"
+  }
+}

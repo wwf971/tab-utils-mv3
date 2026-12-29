@@ -1,0 +1,8 @@
+# The ids of the objects of the doc pages of Tab Utils (script-page/tab-utils-page.mjs), written by the
+# first page made and used by every page made after: the address of the portal
+# (…?portal=frontend:{cloudObjectId}/console), and what a deployment of the product shows, name the
+# cloud by its id. No data is filed under them (every account has its cloud at the service, under
+# its own user id). Kept in git: an id is no secret.
+productPage:
+  accountObjectId: w7ti04rg3vh
+  cloudObjectId: w7ti04tw6ry

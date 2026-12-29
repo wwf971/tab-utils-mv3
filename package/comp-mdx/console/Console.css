@@ -1,0 +1,40 @@
+/* The console (ConsoleView.jsx): what is its own. Its frame, bar, places, tables, trees and dialogs are
+   the kit's (react-comp-misc mui, @react-comp-misc/mui/README.md). */
+
+/* numbers and times: digits of one width, so a column of them lines up */
+.tab-utils-num {
+	font-variant-numeric: tabular-nums;
+}
+
+/* a text of a cell cut by an ellipsis where its column ends (a title, an address) */
+.tab-utils-cell-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab-utils-cell-url {
+	display: block;
+	color: var(--color-fd-muted-foreground);
+}
+
+/* the trees of bookmarks: one height whatever they hold, their rows scrolling inside, the head of the
+   tree (its search) staying at its top */
+.tab-utils-tree-box {
+	display: flex;
+	flex-direction: column;
+	height: max(360px, calc(100vh - 290px));
+	overflow: auto;
+	overscroll-behavior-y: contain;
+	border: 1px solid var(--color-fd-border);
+	border-radius: 6px;
+	padding: 4px;
+}
+
+/* a name with its icon in a cell: one line, the icon on the middle of the words (an inline box would set
+   the icon on the line's baseline and lift the words above those of the other cells) */
+.tab-utils-console .desk-kit-cell-name {
+	display: flex;
+	min-width: 0;
+}

@@ -1,0 +1,18 @@
+# The config of the package "tab-utils" (@react-doc/main/doc_page_impl_package.md). Its name and place
+# are fixed: doc-package.yaml at the root of the package. Every key is required.
+# The web console of Tab Utils (../doc/tab-utils-mv3.md): what an account keeps at the tab cloud (its
+# windows of tabs and their trash, its tags, its bookmark trees, its snapshots of the browser), shown
+# and changed in the whole window. The cloud is asked through the backend service subsystem a doc
+# page names (its .doc-page/service.yaml, the service template "tab-utils"): nothing here says where
+# it runs. design: doc/README.md
+name: tab-utils
+description: "The web console of Tab Utils: the windows of tabs an account keeps at the tab cloud (with their trash), its tags, its bookmark trees and its snapshots of the browser, shown and changed in the whole window, with a search over all of them"
+# the packages this one needs, by name:
+#   aws-utils       the auth kind the account of a page signs in with (react-doc's package/ folder)
+#   remote-service  the service backend type a doc page names the backend service subsystem by. it
+#                   lies in react-doc's backend_remote/ folder, not in its package/ folder: a page
+#                   naming this package gives a folder of packages holding it (--package-dir;
+#                   script-page/package-link.mjs makes one of links, a product: the links of its build)
+packageDependList:
+  - { name: aws-utils }
+  - { name: remote-service }

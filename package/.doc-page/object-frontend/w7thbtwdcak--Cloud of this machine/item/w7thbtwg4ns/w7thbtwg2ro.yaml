@@ -1,0 +1,5 @@
+name: Cloud of this machine
+type: tab-utils.cloud
+description: the windows, tabs, tags, bookmark trees and snapshots of the
+  backend service subsystem of this machine (launch-dev tab-utils-local)
+metadata: {}

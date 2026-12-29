@@ -1,0 +1,18 @@
+# The service backends of this doc page, and the service it relies on
+# (@react-doc/main/doc_page_impl_service_dashboard.md#service-backends-of-a-page).
+#
+# desk: the backend service subsystem run on this machine with the template tab-utils registered in it,
+# in memory, beside an index space (launch-dev tab-utils-local: local_serve.py --seed of ../../backend_aws:
+# windows, a trashed tab, a tag, two bookmark trees, a snapshot). It asks for no account, so the backend
+# names no auth provider. A page placed in a cloud names the subsystem of its backend the same way, with
+# the auth provider whose session it is asked with (script-page/tab-utils-page.mjs writes that file).
+backendList:
+  - id: desk
+    type: remote-service.subsystem
+    label: This machine
+    config: { url: "http://127.0.0.1:45261" }
+requireList:
+  - template: tab-utils
+    backend: desk
+    isRequired: true
+    note: the windows, tabs, tags, bookmark trees and snapshots of the portal Console (the one cloud of the account)

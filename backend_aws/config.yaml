@@ -1,0 +1,80 @@
+# the tab cloud backend config, example layer. authentic values go to config.0.yaml (git-ignored).
+# account-level config (aws credentials, region) lives in config/config.yaml + config.0.yaml of the
+# repository of the deployment (aws_oa). the backend service subsystem the template is registered at
+# and the user pool are not configured here: they are read from the config_gen.yaml of
+# @aws_oa/_doc_page_service and @aws_oa/_0_auth_cognito.
+# what the backend is and does: @doc/tab-cloud-backend.md.
+
+# unified name prefix of all aws resource instances of THIS sub-project (table, bucket, function,
+# role). resource names terminate it with the '--' separator: {prefix}--{resource-name}
+# (@aws_oa/doc/aws_oa.md#sub-project-namespace), so '--' must not occur inside the prefix itself. a
+# bucket name is unique across ALL aws accounts and holds lowercase letters, digits and hyphens only,
+# so the prefix does too. style: {user alias}-{year}-{sub-project name}.
+name_prefix: alice123-2026-tab-utils
+
+# where the repository of the deployment (aws_oa) lies is this desk's: aws_oa_dir of config.0.yaml,
+# relative to this folder (aws_oa_dir.py; the environment variable AWS_OA_DIR stands before it).
+
+tab_utils:
+  # the name of the service template registered at the subsystem: how a doc page (and the
+  # extension) says what it relies on
+  template_name: tab-utils
+
+  # who may hold a cloud, as the template is FIRST registered. afterwards it is the subsystem's to
+  # keep and to change (its route template/use/set): service_register.py never overwrites it
+  use:
+    # none | account | member
+    audience: member
+    # audience member: the accounts listed, or holding a role listed
+    name_list: []
+    role_list:
+      - product-tab-utils
+    # a cloud is one per account (the template says single)
+    instance_count_max: 1
+
+  limit:
+    # what one cloud keeps (the trash counts)
+    window_count_max: 2000
+    tab_count_max: 50000
+    tag_count_max: 500
+    tree_count_max: 50
+    # the folders and bookmarks of one tree
+    node_count_max: 100000
+    # what one call makes, moves or removes (a page of tabs, a part of a bookmark import)
+    batch_count_max: 500
+    # the most one page of a list holds; of nodeList
+    list_limit_max: 2000
+    node_list_limit_max: 5000
+    search_limit_max: 200
+    # snapshots: how many are kept (the oldest beyond it removed, a pinned one never); the largest
+    # gzip one may be; the largest one answered whole by snapshotContentGet
+    snapshot_keep_count: 300
+    snapshot_size_max: 33554432
+    snapshot_read_max: 4194304
+    # captures of pages (a page as one file, gzip): how many a cloud keeps (nothing is removed to
+    # make room: a capture goes when it is removed), and the largest gzip one may be
+    capture_count_max: 5000
+    capture_size_max: 67108864
+    # page extraction: how many targets, recipes and extracts a cloud keeps; the largest a recipe
+    # (its json) and an extract (the json of what was found) may be
+    target_count_max: 200
+    recipe_count_max: 2000
+    recipe_size_max: 65536
+    extract_count_max: 20000
+    extract_size_max: 3145728
+
+  url:
+    # how long a signed address of the bucket holds (an upload of a snapshot or a capture, a read of one)
+    expire_sec: 900
+
+  lambda:
+    provider:
+      runtime: python3.12
+      memory_mb: 512
+      # a removal job (treeRemove, indexSync) runs as long as it takes, up to this; a call of a page
+      # is answered within what the subsystem waits whatever this says
+      timeout_sec: 300
+
+  # the react-doc checkout whose service_define.py the provider is declared with, relative to this
+  # folder. where it lies is this desk's, so it is said in config.0.yaml (git-ignored), or by REACT_DOC_DIR
+  react_doc_dir: ""

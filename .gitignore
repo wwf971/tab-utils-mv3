@@ -23,6 +23,8 @@ Thumbs.db
 *.zip
 popup/build/
 .extension-build/
+# what a plugin's build writes (plugin/page-capture/build.mjs)
+plugin/*/build/
 node_modules/
 
 # Logs
@@ -42,9 +44,15 @@ config.0.*
 __pycache__/
 
 config_gen*
+# the script that reads and writes it is source
+!config_gen.py
 
 # Temporary files
 *.tmp
 *~
 
-
+# what is of one deployment (the product's operator, what product_make.py wrote) and what the page
+# scripts write and make (package/generated/ is ignored by package/.gitignore)
+product.0.yaml
+config.page-script.yaml
+generated/

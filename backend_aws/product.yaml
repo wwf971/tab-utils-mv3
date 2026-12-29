@@ -1,0 +1,56 @@
+# The product Tab Utils of a remote backend of react-doc: the web console of the browser extension, said by
+# this repository (its page: package/doc/README.md#the-product; its backend: backend_aws/). Made by
+# product_make.py of the deployment service (@aws_oa/_doc_page_deploy/product_make.py), handed this file:
+# python3 product_make.py push|make|upgrade|remove|prune --spec {this file}
+# (launch-dev product tab-utils <command>). What is of one deployment (the operator account) is beside it in
+# product.0.yaml, which git ignores.
+#
+# The page names ONE address of a backend: the backend service subsystem of the deployment, with the
+# template it relies on (tab-utils); where the cloud runs is nowhere in the page. What no script makes (the
+# deployment's own files): the role product-tab-utils (a group of the user pool, given to the accounts that
+# may hold a cloud; the audience of the service template lists it too). The product has a way in to sign
+# in alone: no sign-up policy is named, so nobody registers here (an account is given the role by whoever
+# runs the deployment).
+
+# the folder of the app, from the folder of this file: what {app} and every folder said below are of
+appDir: ..
+
+# the doc page: made by the script of the package, pushed as a version of the doc page Tab Utils
+page:
+  name: Tab Utils
+  alias: tab-utils
+  note: the web console of the browser extension Tab Utils (the package tab-utils); pushed by react-doc remote push
+  script: package/script-page/product-page.mjs
+  # the icon of the tab: given out by the icon factory (@icon-factory/README.md)
+  icon: package/.doc-page/icon
+
+# the packages the builder and the page script find by their names, beyond react-doc's package/ folder
+packageByName:
+  tab-utils: package
+  remote-service: "{react_doc}/backend_remote/service"
+
+workspace:
+  name: Tab Utils workspace
+  note: the doc page Tab Utils, as the template and the product are made of it
+template:
+  name: Tab Utils
+  says: "The windows of tabs, tags, bookmark trees and browser snapshots the extension Tab Utils keeps for your account."
+  # the page keeps nothing of its own: every account that opens it has a cloud of its own at the backend
+  # service subsystem
+  use: { audience: account, instanceCountMax: 1 }
+deployment:
+  name: Tab Utils
+  note: the part of the product Tab Utils
+
+# the portal the product shows and opens: of the object Cloud, whose id page-id.yaml keeps
+portal:
+  name: console
+  objectFrom: { file: backend_aws/page-id.yaml, key: productPage.cloudObjectId }
+
+product:
+  name: Tab Utils
+  says: The windows, tabs, bookmarks and browser snapshots the extension Tab Utils keeps for you.
+  role: product-tab-utils
+  # no sign-up policy yet: the only way in signs in
+  gateList:
+    - { key: signin, title: Tab Utils, says: "The windows, tabs, bookmarks and browser snapshots the extension Tab Utils keeps for you.", intent: signIn, isDefault: true }

@@ -1,0 +1,46 @@
+// Serves the doc page of Tab Utils while it runs, against the DEPLOYED backend (launch-dev aws-tab-utils):
+// the page made by page-create.mjs in generated/site-page (ignored by git), `react-doc dev` on it with the
+// packages it names given as a folder of links (package-link.mjs), and the folder removed when the
+// server stops. Nothing of the page is kept: what a person does in the console is kept at the service.
+//
+//   node script-page/site-dev.mjs --aws-oa DIR [--port N] [--host] [--react-doc DIR]
+//
+//   --aws-oa DIR   the repository of the backends the page is made against (launch-dev hands it)
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { argMapRead, awsOaDirGet, reactDocDirGet } from './page-script-util.mjs';
+import { packageLinkEnsure } from './package-link.mjs';
+
+const DIR_SCRIPT = path.dirname(fileURLToPath(import.meta.url));
+const PORT_DEFAULT = 45263;
+
+const argMap = argMapRead(process.argv.slice(2));
+const dirReactDoc = reactDocDirGet(argMap);
+const dirAwsOa = awsOaDirGet(argMap);
+const dirLink = packageLinkEnsure(dirReactDoc);
+// one place for every run: the dev server keeps what it prepared for a page by its path
+const dirPage = path.join(DIR_SCRIPT, '..', 'generated', 'site-page');
+const cleanup = () => fs.rmSync(dirPage, { recursive: true, force: true });
+
+// a page left by a run that was killed
+cleanup();
+const made = spawnSync(process.execPath, [
+	'--import', 'tsx', '--import', './src/lib/node-test-register.js',
+	path.join(DIR_SCRIPT, 'page-create.mjs'), '--out', dirPage, '--react-doc', dirReactDoc, '--aws-oa', dirAwsOa,
+], { cwd: path.join(dirReactDoc, 'main/frontend'), stdio: 'inherit' });
+if (made.status !== 0) {
+	cleanup();
+	process.exit(made.status ?? 1);
+}
+const server = spawn(process.execPath, [
+	path.join(dirReactDoc, 'main/frontend/cli/doc-cli.js'), 'dev', dirPage, '--port', String(argMap.port ?? PORT_DEFAULT),
+	'--package-dir', dirLink, ...(argMap.host ? ['--host'] : []),
+], { stdio: 'inherit' });
+// Ctrl+C reaches the server too (one process group): this one waits for it to stop, then cleans up
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => server.kill(signal));
+server.on('exit', (code, signal) => {
+	cleanup();
+	process.exit(code ?? (signal ? 0 : 1));
+});
